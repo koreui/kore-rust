@@ -53,7 +53,7 @@ jobs:
               run: cargo clippy --all-targets -- -D warnings
 
             - name: Test
-              run: cargo test
+              run: cargo test --no-fail-fast
 
             - name: Check that the generated TypeScript is committed
               run: git diff --exit-code resources/js/types/generated

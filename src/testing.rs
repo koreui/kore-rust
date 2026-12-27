@@ -10,6 +10,10 @@ pub fn configure() -> ApplicationBuilder {
     crate::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
+            // Los tests comprueban textos en español y enlaces completos, haya o no un `.env`.
+            ("APP_URL", "http://localhost:8000"),
+            ("APP_LOCALE", "es"),
+            ("APP_FALLBACK_LOCALE", "es"),
             ("APP_ENV", "testing"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
