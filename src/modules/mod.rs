@@ -11,7 +11,6 @@ use utoipa::openapi::OpenApi;
 use crate::config::toggles::Toggles;
 
 pub mod auth;
-pub mod backup;
 pub mod devices;
 pub mod docs;
 pub mod e2e;
@@ -79,7 +78,6 @@ pub fn api_docs(toggles: &Toggles) -> OpenApi {
 
 pub fn schedule(schedule: &mut Schedule, toggles: &Toggles) {
     auth::schedule(schedule, toggles);
-    backup::schedule(schedule, toggles);
     devices::schedule(schedule, toggles);
     docs::schedule(schedule, toggles);
     e2e::schedule(schedule, toggles);

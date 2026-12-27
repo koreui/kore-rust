@@ -1861,6 +1861,7 @@ dependencies = [
  "async-trait",
  "base64 0.23.1",
  "ferrum-audit",
+ "ferrum-backup",
  "ferrum-files",
  "ferrum-mx",
  "ferrum-tenancy",
@@ -1869,7 +1870,6 @@ dependencies = [
  "laravel-rust",
  "mimalloc",
  "p256",
- "percent-encoding",
  "pulldown-cmark",
  "regex",
  "rmcp",
@@ -1881,13 +1881,11 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.24",
  "tokio",
- "tokio-util",
  "tracing",
  "tracing-subscriber",
  "ts-rs",
  "utoipa",
  "webauthn-rs",
- "zip",
 ]
 
 [[package]]
@@ -1898,6 +1896,20 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.24",
+]
+
+[[package]]
+name = "ferrum-backup"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "percent-encoding",
+ "tempfile",
+ "thiserror 2.0.24",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "zip",
 ]
 
 [[package]]

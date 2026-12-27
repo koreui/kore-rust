@@ -33,6 +33,12 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
     - Los archivos de una cuenta se borran en la misma transacción que ella.
     - Con el módulo apagado, `files:cleanup` no existe.
 - **Auditoría** usa la librería `ferrum-audit`. Registra también los permisos directos de un usuario, que antes no quedaban.
+- **Copias de seguridad** usan la librería `ferrum-backup`:
+    - Una copia parcial acaba en `-db.zip` o `-files.zip` y ya no cuenta como reciente.
+    - `backup:monitor` pasa de las 03:00 a las 03:30.
+    - `/health` mira todos los discos de `BACKUP_DISKS`, no sólo el primero, y respeta `BACKUP_MAX_AGE_DAYS`.
+    - Si un disco falla, se sigue con los demás. Si falta una carpeta de `BACKUP_SOURCES`, la copia falla.
+    - La limpieza por tamaño conserva al menos tres copias completas.
 - **Inquilinos** usa la librería `ferrum-tenancy`. Fuera de producción, una consulta que alcanza un modelo de inquilino sin filtrar falla con `UnscopedQuery`; se cambia con `TENANCY_GUARD`.
 - **Mx** usa la librería `ferrum-mx`:
     - El importe en letra dice «UN PESO» y «UN MILLÓN DE PESOS», no «UN PESOS» ni «UN MILLÓN PESOS».
@@ -47,5 +53,7 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
 - `crate::models::{MxState, MxPostalCode}` están en `ferrum_mx`, y `amount::in_words(&x, "PESOS", "M.N.")` es `ferrum_mx::amount_in_words(&x, &Currency::MXN)`.
 - `crate::core::contracts::files`, `crate::models::Media` y `crate::modules::files::events::FileStored` están en `ferrum_files`. `FileOwner::user(id)` es `user.file_owner()`, y `NewFile { .. }`, `NewFile::from_upload` o `from_bytes`.
 - Para auditar un modelo, `ferrum_audit::audited!` sustituye a `impl Audited` y a los tres listeners. `crate::models::Activity` está en `ferrum_audit`, y `Activity::record` recibe `Option<Causer>`.
+- `storage/app/public` y `storage/app/private` tienen que existir: ahora están en el repositorio. En un volumen de Docker que ya existía hay que crearlas (`docs/ops/upgrading.md`).
+- `crate::core::contracts::backups::Backups` es `ferrum_backup::status()`.
 - Tablas y columnas nuevas: `received_webhooks`, `webhook_deliveries.claim`, `media.thumbnails` y `media.missing_at`.
-- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY`, `WEBHOOKS_PROCESS_TIMEOUT`, `FILES_IMAGE_MAX_PIXELS`, `FILES_IMAGE_MAX_MEMORY_MB`, `AUDIT_ENABLED` y `AUDIT_RETENTION_DAYS`.
+- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY`, `WEBHOOKS_PROCESS_TIMEOUT`, `FILES_IMAGE_MAX_PIXELS`, `FILES_IMAGE_MAX_MEMORY_MB`, `AUDIT_ENABLED`, `AUDIT_RETENTION_DAYS`, `BACKUP_SOURCES`, `BACKUP_KEEP_*` y `BACKUP_DUMP_TIMEOUT_MINUTES`.

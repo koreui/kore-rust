@@ -3,7 +3,7 @@ use app::core::alerts::OperationsAlert;
 use app::models::{HealthCheckResult, HealthStatus, User};
 use laravel::http::client;
 use laravel::testing::prelude::*;
-use laravel::{cache, mail};
+use laravel::{cache, mail, storage};
 
 const TOKEN: &str = "un-token-secreto";
 
@@ -22,6 +22,12 @@ fn with_alerts() -> Application {
 fn with_external_heartbeat() -> Application {
     app::testing::configure()
         .with_env("SCHEDULE_HEARTBEAT_URL", "https://latidos.example.com/abc")
+        .create()
+}
+
+fn with_backups() -> Application {
+    app::testing::configure()
+        .with_envs([("BACKUP_ENABLED", "true"), ("BACKUP_NAME", "copias")])
         .create()
 }
 
@@ -142,6 +148,43 @@ async fn the_history_is_kept_for_five_days(app: Application) -> laravel::Result<
     app.command("health:check").await.assert_successful();
 
     assert_eq!(HealthCheckResult::query().count().await?, checks);
+
+    Ok(())
+}
+
+#[laravel::test(app = with_backups)]
+async fn backups_must_be_complete_and_recent(app: Application) -> laravel::Result<()> {
+    let _disk = storage::fake("local")?;
+    let store = async |hours: i64, suffix: &str| {
+        let made_at = (laravel::now() - hours.hours()).timestamp();
+        let path = format!("copias/{}{suffix}.zip", made_at.strftime("%Y-%m-%d-%H-%M-%S"));
+
+        storage::disk("local")?.put(&path, "zip").await
+    };
+
+    // Lo mismo que dice `backup:monitor`...
+    for (hours, suffix, healthy) in [(48, "", false), (3, "-db", false), (3, "", true)] {
+        store(hours, suffix).await?;
+        app.command("health:check").await.assert_successful();
+        let monitor = app.command("backup:monitor --disable-notifications").await;
+
+        if healthy {
+            monitor.assert_successful();
+            assert_eq!(status_of("Backups").await?, HealthStatus::Ok);
+        } else {
+            monitor.assert_failed();
+            assert_eq!(status_of("Backups").await?, HealthStatus::Failed);
+        }
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn without_backups_their_check_does_not_exist(app: Application) -> laravel::Result<()> {
+    app.command("health:check").await.assert_successful();
+
+    assert!(status_of("Backups").await.is_err());
 
     Ok(())
 }

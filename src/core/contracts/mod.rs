@@ -3,7 +3,6 @@
 //!
 //! Con el módulo apagado el contrato no está registrado: comprueba antes su toggle.
 
-pub mod backups;
 pub mod notifications;
 pub mod numbering;
 pub mod pdf;

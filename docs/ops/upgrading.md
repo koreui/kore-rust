@@ -44,6 +44,12 @@ Antes de desplegar la versión que las estrena, deja que los workers vacíen la 
 | `app::modules::webhooks::…` | Nada: `webhooks:dispatch` envía la entrega |
 | `app::modules::files::…` | Con `FILES_ENABLED`, nada: `files:retry` retoma el archivo |
 
+Con `BACKUP_ENABLED`, crea las carpetas que se copian: un volumen de Docker que ya existía no las recibe de la imagen, y si falta una la copia falla.
+
+```bash
+docker compose -f compose.prod.yaml exec app mkdir -p storage/app/public storage/app/private
+```
+
 Después de desplegar, con `FILES_ENABLED`, ejecuta `files:thumbnails` para generar las miniaturas de los avatares que ya había. Hasta entonces se muestra el original.
 
 ## De vuelta a Ferrum

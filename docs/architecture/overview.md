@@ -19,6 +19,7 @@ Lo que vale para cualquier aplicación de Laravel Rust, aunque no sea Ferrum, es
 | Crate | Qué trae | Qué queda en Ferrum |
 | --- | --- | --- |
 | `ferrum-audit` | Quién cambió qué, en `activity_log` | Qué modelos y columnas se auditan ([Users](../modules/users.md#auditoría)) |
+| `ferrum-backup` | Copias de la base y los archivos, retención y vigilancia | La comprobación de `/health` ([Backup](../modules/backup.md)) |
 | `ferrum-files` | Archivos por hueco, versiones, miniaturas, compresión y subida al disco | El avatar, el borrado con la cuenta y `SlotUpload` ([Files](../modules/files.md)) |
 | `ferrum-mx` | Códigos postales de SEPOMEX e importe en letra | Las rutas y el campo de código postal ([Mx](../modules/mx.md)) |
 | `ferrum-tenancy` | Inquilinos por dominio y aislamiento de sus filas | La portada de cada lado ([Tenancy](../modules/tenancy.md)) |
@@ -46,7 +47,6 @@ El mismo ejecutable hace de servidor y de consola:
 
 - `ProductionGuard` impide arrancar en producción con `APP_DEBUG=true`.
 - `SentryProvider` envía errores si hay DSN.
-- `BackupProvider` registra los comandos de su módulo si está encendido.
 - Los de las librerías reciben lo que cada una necesita de Ferrum, como el catálogo de eventos de los webhooks.
 
 ## Una petición

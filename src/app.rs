@@ -1,4 +1,5 @@
 use ferrum_audit::{AuditServiceProvider, RememberCauser};
+use ferrum_backup::BackupServiceProvider;
 use ferrum_files::FilesServiceProvider;
 use ferrum_mx::MxProvider;
 use ferrum_tenancy::TenancyProvider;
@@ -22,7 +23,6 @@ use crate::core::sentry::{SentryProvider, remember_request};
 use crate::core::{api, errors};
 use crate::models::User;
 use crate::modules::auth::{require_active_account, require_active_api_account};
-use crate::modules::backup::BackupProvider;
 use crate::{config, modules, routes};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -41,7 +41,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_providers(|providers| {
             providers.add(ProductionGuard);
             providers.add(SentryProvider);
-            providers.add(BackupProvider);
+            providers.add(BackupServiceProvider);
             providers.add(AuditServiceProvider);
             providers.add(TenancyProvider);
             providers.add(MxProvider);

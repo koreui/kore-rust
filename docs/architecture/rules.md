@@ -117,7 +117,7 @@ Y responde lo mismo exista o no la cuenta.
 > Verifica: tests (`tests/production.rs`)
 
 ### R48 · Producción hace copias cifradas y vigiladas
-> Verifica: tests (`tests/backup.rs`) · que se enciendan y tengan contraseña: manual, con `about`
+> Verifica: tests de `ferrum-backup` y `tests/health.rs` · que se enciendan y tengan contraseña: manual, con `about`
 
 El monitor y `/health` miran los mismos discos en los que se escribe (`BACKUP_DISKS`).
 

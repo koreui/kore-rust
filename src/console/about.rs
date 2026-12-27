@@ -1,10 +1,10 @@
+use ferrum_backup::BackupConfig;
 use ferrum_files::FilesConfig;
 use ferrum_tenancy::Tenancy;
 use laravel::config::Config;
 use laravel::console::{Console, command};
 
 use crate::config::api::Api;
-use crate::config::backup::Backup;
 use crate::config::features::InstallationFeatures;
 use crate::config::services::Sentry;
 use crate::config::toggles::Toggles;
@@ -57,7 +57,7 @@ fn services(config: &Config) -> Vec<[String; 2]> {
             "Copias de seguridad".into(),
             when(
                 toggles.backup,
-                if config.section::<Backup>().archive_password().is_some() {
+                if config.section::<BackupConfig>().encrypts() {
                     "zip cifrado"
                 } else {
                     "zip SIN cifrar"
