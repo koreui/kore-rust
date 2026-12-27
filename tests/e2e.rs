@@ -5,6 +5,7 @@ use app::models::{InvitationCode, Notification, User};
 use laravel::config::database::{Database, Source};
 use laravel::foundation::ApplicationBuilder;
 use laravel::mail::{self, Message};
+use laravel::process;
 use laravel::testing::prelude::*;
 use serde_json::json;
 
@@ -73,7 +74,12 @@ async fn assert_absent(app: &Application) {
         app.get(url).await.assert_not_found();
     }
 
-    for url in ["/__e2e__/login-as", "/__e2e__/users", "/__e2e__/throttle/clear"] {
+    for url in [
+        "/__e2e__/login-as",
+        "/__e2e__/users",
+        "/__e2e__/throttle/clear",
+        "/__e2e__/command",
+    ] {
         app.post(url)
             .json(json!({ "email": "quien@e2e.test", "role": "superadmin" }))
             .await
@@ -267,6 +273,27 @@ async fn clearing_the_throttle_forgets_the_attempts(app: Application) {
     app.post("/__e2e__/throttle/clear").await.assert_ok();
 
     assert_ne!(attempt().await, 429);
+}
+
+#[laravel::test(app = harness)]
+async fn only_the_listed_commands_run(app: Application) {
+    let processes = process::fake().with("*", process::result().output("Hecho.\n").exit_code(3));
+
+    for command in ["migrate:fresh", "cache:clear migrate:fresh", ""] {
+        app.post("/__e2e__/command")
+            .json(json!({ "command": command }))
+            .await
+            .assert_unprocessable();
+    }
+    processes.assert_nothing_ran();
+
+    app.post("/__e2e__/command")
+        .json(json!({ "command": "cache:clear", "arguments": ["--store=a b; ls"] }))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "exit_code": 3, "output": "Hecho.\n" }));
+    // Los argumentos llegan enteros, sin pasar por una shell.
+    processes.assert_ran_where(|process| process.arguments() == ["--no-interaction", "cache:clear", "--store=a b; ls"]);
 }
 
 #[laravel::test(app = harness)]

@@ -45,6 +45,7 @@ pub fn web_routes(route: &mut Router, toggles: &Toggles) {
             route.get("/mail/last", harness::last_mail);
             route.delete("/mail", harness::clear_mail);
             route.post("/throttle/clear", harness::clear_throttle);
+            route.post("/command", harness::run_command);
         });
 }
 
