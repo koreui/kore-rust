@@ -2857,6 +2857,7 @@ dependencies = [
 [[package]]
 name = "kore-audit-rust"
 version = "0.1.0"
+source = "git+https://github.com/koreui/kore-rust-libs?branch=0.x#17f862e439ec604a38e8d8db7f7eb827c7560bc9"
 dependencies = [
  "laravel-rust",
  "serde",
@@ -2867,6 +2868,7 @@ dependencies = [
 [[package]]
 name = "kore-backup-rust"
 version = "0.1.0"
+source = "git+https://github.com/koreui/kore-rust-libs?branch=0.x#17f862e439ec604a38e8d8db7f7eb827c7560bc9"
 dependencies = [
  "laravel-rust",
  "percent-encoding",
@@ -2881,6 +2883,7 @@ dependencies = [
 [[package]]
 name = "kore-files-rust"
 version = "0.1.0"
+source = "git+https://github.com/koreui/kore-rust-libs?branch=0.x#17f862e439ec604a38e8d8db7f7eb827c7560bc9"
 dependencies = [
  "async-trait",
  "image",
@@ -2897,6 +2900,7 @@ dependencies = [
 [[package]]
 name = "kore-health-rust"
 version = "0.1.0"
+source = "git+https://github.com/koreui/kore-rust-libs?branch=0.x#17f862e439ec604a38e8d8db7f7eb827c7560bc9"
 dependencies = [
  "async-trait",
  "laravel-rust",
@@ -2911,6 +2915,7 @@ dependencies = [
 [[package]]
 name = "kore-mx-rust"
 version = "0.1.0"
+source = "git+https://github.com/koreui/kore-rust-libs?branch=0.x#17f862e439ec604a38e8d8db7f7eb827c7560bc9"
 dependencies = [
  "csv",
  "laravel-rust",
@@ -2956,6 +2961,7 @@ dependencies = [
 [[package]]
 name = "kore-tenancy-rust"
 version = "0.1.0"
+source = "git+https://github.com/koreui/kore-rust-libs?branch=0.x#17f862e439ec604a38e8d8db7f7eb827c7560bc9"
 dependencies = [
  "inventory",
  "laravel-rust",
@@ -2969,6 +2975,7 @@ dependencies = [
 [[package]]
 name = "kore-webhooks-rust"
 version = "0.1.0"
+source = "git+https://github.com/koreui/kore-rust-libs?branch=0.x#17f862e439ec604a38e8d8db7f7eb827c7560bc9"
 dependencies = [
  "async-trait",
  "hex",

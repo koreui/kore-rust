@@ -3,7 +3,7 @@
 Una sola vez, conecta Kore Rust como remoto:
 
 ```bash
-git remote add kore-rust <url-del-repositorio>
+git remote add kore-rust https://github.com/koreui/kore-rust.git
 ```
 
 Para traer una versión:
@@ -35,7 +35,23 @@ Copia la base antes de desplegar (`backup:run`); es la única forma de volver at
 
 ## Librerías
 
-Una parte de Kore Rust está en [librerías](../architecture/overview.md#librerías). Sus migraciones se llaman igual que las que había en `database/migrations/`, así que una base ya migrada sólo ejecuta las nuevas. Si un proyecto derivado cambió el código que ahora está en una librería, ese cambio no se conserva al fusionar: llévalo a la librería.
+Un arreglo de una [librería](../architecture/overview.md#librerías) llega sin fusionar nada. `Cargo.lock` fija su versión, así que sólo cambia al pedirlo:
+
+```bash
+cargo update -p kore-files-rust   # las siete salen del mismo commit
+cargo test
+```
+
+Para probar un cambio de `kore-rust-libs` antes de publicarlo, crea `.cargo/config.local.toml`, que git ignora, con una línea por librería. Al terminar, bórralo y restaura `Cargo.lock`:
+
+```toml
+[patch."https://github.com/koreui/kore-rust-libs"]
+kore-files-rust = { path = "../kore-rust-libs/crates/kore-files-rust" }
+```
+
+### La primera versión con librerías
+
+Sus migraciones se llaman igual que las que había en `database/migrations/`, así que una base ya migrada sólo ejecuta las nuevas. Si un proyecto derivado cambió el código que ahora está en una librería, ese cambio no se conserva al fusionar: llévalo a la librería.
 
 Antes de desplegar la versión que las estrena, deja que los workers vacíen la cola. Los trabajos han cambiado de nombre, y uno encolado con el anterior acabaría en `failed_jobs`:
 

@@ -13,7 +13,7 @@ Internet ─ proxy (TLS) ─ 127.0.0.1:8000 ─ app ─┬─ postgres
 Hace falta Docker con Compose, un dominio y un proxy.
 
 ```bash
-git clone <repositorio> /opt/kore-rust && cd /opt/kore-rust
+git clone https://github.com/koreui/kore-rust.git /opt/kore-rust && cd /opt/kore-rust
 cp .env.example .env && chmod 600 .env
 ```
 

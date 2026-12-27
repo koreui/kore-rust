@@ -14,7 +14,7 @@ Kore Rust es un monolito modular: un solo binario, una base PostgreSQL y un mód
 
 ## Librerías
 
-Lo que vale para cualquier aplicación de Laravel Rust, aunque no sea Kore Rust, está en `kore-rust-libs`, un crate por capacidad. Kore Rust las registra en `src/app.rs` y se queda con lo suyo: páginas, permisos, textos de la interfaz y toggles. Cada una trae su configuración, sus migraciones, sus comandos, su agenda y su README.
+Lo que vale para cualquier aplicación de Laravel Rust, aunque no sea Kore Rust, está en [`kore-rust-libs`](https://github.com/koreui/kore-rust-libs), un crate por capacidad. Kore Rust las registra en `src/app.rs` y se queda con lo suyo: páginas, permisos, textos de la interfaz y toggles. Cada una trae su configuración, sus migraciones, sus comandos, su agenda y su README.
 
 | Crate | Qué trae | Qué queda en Kore Rust |
 | --- | --- | --- |

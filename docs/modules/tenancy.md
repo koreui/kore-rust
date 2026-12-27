@@ -14,7 +14,7 @@ Reinicia el servidor y la cola después de encenderlo. `tenancy:enable` está di
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `TENANCY_CENTRAL_DOMAINS` | `127.0.0.1,localhost` | Los dominios de la aplicación central. El de `APP_URL` lo es siempre |
-| `TENANCY_GUARD` | encendida salvo en producción | Rechaza las consultas sin filtrar antes de enviarlas |
+| `TENANCY_GUARD` | encendida, también en producción | Rechaza las consultas sin filtrar antes de enviarlas |
 
 ## Rutas
 
@@ -75,7 +75,7 @@ Se declaran en `src/routes/web.rs`: las de los inquilinos, dentro de `tenant_rou
    create!(Order { code: "A1" }).await?; // tenant_id se rellena solo
    ```
 
-Una consulta sin filtrar la rechazan `TENANCY_GUARD` al ejecutarse y `tests/architecture.rs` al leer `src/`. Mantén ese test en la CI: en producción el rechazo está apagado, salvo que pongas `TENANCY_GUARD=true`.
+Una consulta sin filtrar la rechazan `TENANCY_GUARD` al ejecutarse y `tests/architecture.rs` al leer `src/`. Mantén ese test en la CI: avisa antes de desplegar, y en producción un olvido es un error 500, no una fuga.
 
 El 404 de una fila ajena por argumento de ruta (`order: Order`) queda en el log como error, porque la consulta no iba filtrada. Para evitarlo, recibe el id y usa `scoped()?.find_or_fail(id)`.
 

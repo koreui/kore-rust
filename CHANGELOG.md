@@ -39,7 +39,7 @@ Primera versión de Kore Rust, el sucesor en Laravel Rust de kore-laravel. En qu
     - `/health` mira todos los discos de `BACKUP_DISKS`, no sólo el primero, y respeta `BACKUP_MAX_AGE_DAYS`.
     - Si un disco falla, se sigue con los demás. Si falta una carpeta de `BACKUP_SOURCES`, la copia falla.
     - La limpieza por tamaño conserva al menos tres copias completas.
-- **Inquilinos** usa la librería `kore-tenancy-rust`. Fuera de producción, una consulta que alcanza un modelo de inquilino sin filtrar falla con `UnscopedQuery`; se cambia con `TENANCY_GUARD`.
+- **Inquilinos** usa la librería `kore-tenancy-rust`. Una consulta que alcanza un modelo de inquilino sin filtrar falla con `UnscopedQuery`; se cambia con `TENANCY_GUARD`.
 - **Salud** usa la librería `kore-health-rust`:
     - Las comprobaciones corren a la vez, con un límite de diez segundos cada una.
     - Los avisos salen y `/health/json` responde aunque la base o la caché estén caídas. `/health/json` ya no usa sesión.
@@ -51,7 +51,7 @@ Primera versión de Kore Rust, el sucesor en Laravel Rust de kore-laravel. En qu
 
 ### Migración
 
-- Las librerías están en `kore-rust-libs`. Qué hacer antes de desplegar: `docs/ops/upgrading.md`.
+- Las librerías están en [`kore-rust-libs`](https://github.com/koreui/kore-rust-libs). Qué hacer antes de desplegar: `docs/ops/upgrading.md`.
 - En los modelos de inquilino, cambia `crate::core::tenancy` por `kore_tenancy` y `crate::belongs_to_tenant!` por `kore_tenancy::belongs_to_tenant!`. `crate::models::{Tenant, Domain}` también están en la librería, y `toggles().tenancy` es `config.section::<kore_tenancy::Tenancy>().enabled`.
 - Las rutas de inquilino van en `tenant_routes`, en `src/routes/web.rs`.
 - Un seeder o un test que toque filas de inquilino sin tener uno necesita `kore_tenancy::central`.

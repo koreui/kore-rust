@@ -13,13 +13,13 @@ name = "app"
 [dependencies]
 async-trait = "0.1"
 base64 = "0.23.1"
-kore-audit-rust = { path = "../kore-rust-libs/crates/kore-audit-rust" }
-kore-backup-rust = { path = "../kore-rust-libs/crates/kore-backup-rust" }
-kore-files-rust = { path = "../kore-rust-libs/crates/kore-files-rust" }
-kore-health-rust = { path = "../kore-rust-libs/crates/kore-health-rust" }
-kore-mx-rust = { path = "../kore-rust-libs/crates/kore-mx-rust" }
-kore-tenancy-rust = { path = "../kore-rust-libs/crates/kore-tenancy-rust" }
-kore-webhooks-rust = { path = "../kore-rust-libs/crates/kore-webhooks-rust" }
+kore-audit-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
+kore-backup-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
+kore-files-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
+kore-health-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
+kore-mx-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
+kore-tenancy-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
+kore-webhooks-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
 laravel-rust = { version = "0.7", features = ["database-postgres", "opentelemetry", "redis", "s3", "sqs"] }
 hmac = "0.13"
 mimalloc = "0.1"
@@ -40,7 +40,7 @@ webauthn-rs = { version = "0.6.3", default-features = false, features = [
 ] }
 
 [dev-dependencies]
-kore-tenancy-rust = { path = "../kore-rust-libs/crates/kore-tenancy-rust", features = ["testing"] }
+kore-tenancy-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x", features = ["testing"] }
 p256 = "0.14"
 regex = "1.13.2"
 rmcp = { version = "3.17.0", default-features = false, features = ["client"] }
