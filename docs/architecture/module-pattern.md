@@ -35,6 +35,8 @@ let files = laravel::resolve::<dyn FileStore>().await?;
 
 Quien lo pide comprueba antes el toggle: con el módulo apagado, resolver el contrato es un error.
 
+El contrato de una [librería](overview.md#librerías) funciona igual, pero se importa de ella (`ferrum_webhooks::WebhookPublisher`). Su modelo también es suyo: la policy, que depende de `User`, va en el módulo que lo administra (`src/modules/webhooks/policy.rs`).
+
 ## Registrarlo
 
 Todo módulo aparece en `src/modules/mod.rs`, que llama a sus funciones. `arch:check` falla si alguna se queda sin llamar.

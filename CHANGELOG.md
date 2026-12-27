@@ -16,3 +16,18 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
 - Operación: comprobaciones de salud, copias de seguridad cifradas, Sentry, `about`, imagen y `compose.prod.yaml`.
 - Suite E2E con Playwright (`npm run e2e`) y manual de usuario generado a partir de ella (`npm run manual`).
 - Reglas de arquitectura verificadas con `arch:check` y servidor MCP del proyecto.
+
+### Cambiado
+
+- **Webhooks** usa la librería `ferrum-webhooks`:
+    - Los reintentos suman hasta un 20 % de espera al azar, respetan `Retry-After` y un 410 cierra la entrega.
+    - Una entrega que se está enviando no se puede reintentar a mano.
+    - `webhooks:dispatch` atiende varios destinos a la vez.
+    - `WEBHOOKS_TIMEOUT` fuera de 1 a 240 segundos impide arrancar.
+    - Con el módulo encendido, el token de la API y su aviso se guardan juntos: si el aviso falla, no se emite el token.
+
+### Migración
+
+- Las librerías están en `ferrum-libs`. Qué hacer antes de desplegar: `docs/ops/upgrading.md`.
+- Tablas y columnas nuevas: `received_webhooks` y `webhook_deliveries.claim`.
+- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY` y `WEBHOOKS_PROCESS_TIMEOUT`.

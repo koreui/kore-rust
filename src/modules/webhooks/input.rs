@@ -1,24 +1,7 @@
-use laravel::validation::{Field, RuleError, ValidationRule};
-use serde::Serialize;
+use ferrum_webhooks::endpoints::EndpointData;
+use ferrum_webhooks::{KnownEvent, PublicEndpoint};
 
-use super::target::PublicEndpoint;
-use crate::config::webhooks::EVENTS;
-use crate::models::{WebhookEndpoint, WebhookEndpointPolicy};
-
-/// Un evento del catálogo, o el comodín.
-struct KnownEvent;
-
-impl ValidationRule for KnownEvent {
-    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-        let event = field.value.and_then(|value| value.as_str());
-
-        if event.is_some_and(|event| event_choices().any(|choice| choice.value == event)) {
-            return Ok(());
-        }
-
-        Err(field.reject("El evento elegido no está en el catálogo."))
-    }
-}
+use super::policy::WebhookEndpointPolicy;
 
 #[laravel::input]
 #[validate(authorize(WebhookEndpointPolicy::create))]
@@ -44,17 +27,24 @@ pub struct UpdateEndpoint {
     pub active: bool,
 }
 
-#[derive(Serialize)]
-pub struct EventChoice {
-    pub value: &'static str,
-    pub label: &'static str,
+impl From<StoreEndpoint> for EndpointData {
+    fn from(input: StoreEndpoint) -> Self {
+        Self {
+            name: input.name,
+            url: input.url,
+            events: input.events,
+            active: input.active,
+        }
+    }
 }
 
-pub fn event_choices() -> impl Iterator<Item = EventChoice> {
-    let all = EventChoice {
-        value: WebhookEndpoint::ALL_EVENTS,
-        label: "Todos los eventos, incluidos los que se añadan más adelante",
-    };
-
-    std::iter::once(all).chain(EVENTS.iter().map(|&(value, label)| EventChoice { value, label }))
+impl From<UpdateEndpoint> for EndpointData {
+    fn from(input: UpdateEndpoint) -> Self {
+        Self {
+            name: input.name,
+            url: input.url,
+            events: input.events,
+            active: input.active,
+        }
+    }
 }

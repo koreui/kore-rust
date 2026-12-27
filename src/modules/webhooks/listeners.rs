@@ -1,28 +1,9 @@
+use ferrum_webhooks::WebhookPublisher;
 use laravel::event::{Event, listener};
 use serde_json::json;
 
-use super::delivery::deliver;
-use super::events::WebhookDeliveryQueued;
 use crate::config::toggles::toggles;
-use crate::core::contracts::webhooks::WebhookPublisher;
 use crate::modules::auth::events::ApiTokenIssued;
-
-struct DispatchWebhookDelivery;
-
-#[listener(queued, tries = 1, timeout = 5.minutes())]
-impl DispatchWebhookDelivery {
-    fn should_queue(_event: &WebhookDeliveryQueued) -> bool {
-        toggles().webhooks
-    }
-
-    async fn handle(event: Event<WebhookDeliveryQueued>) -> laravel::Result<()> {
-        if !toggles().webhooks {
-            return Ok(());
-        }
-
-        deliver(event.delivery_id).await
-    }
-}
 
 /// Corre dentro de la transacción que emite el token, para que la fila del outbox se confirme o se
 /// revierta con ella.

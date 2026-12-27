@@ -12,7 +12,8 @@ import { AppLayout } from '@/layouts/app-layout';
 import { useDateTime } from '@/lib/dates';
 import { useT } from '@/lib/t';
 import type { Choice } from '@/types';
-import type { DeliveryStatus } from '@/types/generated/DeliveryStatus';
+
+type DeliveryStatus = 'pending' | 'failed' | 'delivered' | 'exhausted';
 
 interface Delivery {
     uuid: string;

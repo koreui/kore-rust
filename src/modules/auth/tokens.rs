@@ -1,6 +1,6 @@
 use laravel::auth::{NewAccessToken, PersonalAccessToken};
-use laravel::event;
 use laravel::time::ToSpan;
+use laravel::{db, event};
 
 use super::events::{ApiTokenIssued, ApiTokenRevoked};
 use crate::config::api::Api;
@@ -29,20 +29,24 @@ pub async fn issue(user: &User, device: Device) -> laravel::Result<NewAccessToke
         token = token.expires_in(i64::from(minutes).minutes());
     }
 
-    let token = token.await?;
+    // Los listeners `at_dispatch` escriben con el token: se confirma todo o nada...
+    db::transaction(async |_| {
+        let token = token.await?;
 
-    event::dispatch(ApiTokenIssued {
-        user: user.clone(),
-        token_id: token.token().id.unsigned_abs(),
-        token_name: device.name,
-        device_id: device.id,
-        platform: device.platform,
-        app_version: device.app_version,
-        replaces: device.replaces,
+        event::dispatch(ApiTokenIssued {
+            user: user.clone(),
+            token_id: token.token().id.unsigned_abs(),
+            token_name: device.name,
+            device_id: device.id,
+            platform: device.platform,
+            app_version: device.app_version,
+            replaces: device.replaces,
+        })
+        .await?;
+
+        Ok(token)
     })
-    .await?;
-
-    Ok(token)
+    .await
 }
 
 pub async fn revoke(user: &User, token: &PersonalAccessToken, reason: &str) -> laravel::Result<()> {

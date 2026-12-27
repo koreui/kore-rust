@@ -10,4 +10,3 @@ pub mod numbering;
 pub mod pdf;
 pub mod push;
 pub mod settings;
-pub mod webhooks;

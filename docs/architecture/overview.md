@@ -12,6 +12,16 @@ Ferrum es un monolito modular: un solo binario, una base PostgreSQL y un módulo
 | `src/console/` | La agenda y los comandos del proyecto | todo |
 | `resources/js/` | Páginas de React, que reciben sus datos por Inertia | |
 
+## Librerías
+
+Lo que vale para cualquier aplicación de Laravel Rust, aunque no sea Ferrum, está en `ferrum-libs`, un crate por capacidad. Ferrum las registra en `src/app.rs` y se queda con lo suyo: páginas, permisos, textos de la interfaz y toggles. Cada una trae su configuración, sus migraciones, sus comandos, su agenda y su README.
+
+| Crate | Qué trae | Qué queda en Ferrum |
+| --- | --- | --- |
+| `ferrum-webhooks` | Envío, firma, reintentos y recepción | El catálogo de eventos, la pantalla y su policy ([Webhooks](../modules/webhooks.md)) |
+
+Los tipos de una librería se importan directamente de ella (`ferrum_webhooks::WebhookEndpoint`), sin reexportarlos.
+
 ## El binario
 
 El mismo ejecutable hace de servidor y de consola:
@@ -32,7 +42,8 @@ El mismo ejecutable hace de servidor y de consola:
 
 - `ProductionGuard` impide arrancar en producción con `APP_DEBUG=true`.
 - `SentryProvider` envía errores si hay DSN.
-- `BackupProvider`, `TenancyProvider` y `WebhooksProvider` registran los comandos, contratos o listeners de su módulo si está encendido.
+- `BackupProvider` y `TenancyProvider` registran los comandos, contratos o listeners de su módulo si está encendido.
+- `WebhooksServiceProvider` es el de su librería, con el catálogo de eventos de `src/config/webhooks.rs`.
 
 ## Una petición
 

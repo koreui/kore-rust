@@ -33,6 +33,16 @@ Sólo van hacia delante. No edites una que ya se ejecutó ni cambies su nombre: 
 
 Copia la base antes de desplegar (`backup:run`); es la única forma de volver atrás.
 
+## Librerías
+
+Una parte de Ferrum está en [librerías](../architecture/overview.md#librerías). Sus migraciones se llaman igual que las que había en `database/migrations/`, así que una base ya migrada sólo ejecuta las nuevas. Si un proyecto derivado cambió el código que ahora está en una librería, ese cambio no se conserva al fusionar: llévalo a la librería.
+
+Antes de desplegar la versión que las estrena, deja que los workers vacíen la cola. Los trabajos han cambiado de nombre, y uno encolado con el anterior acabaría en `failed_jobs`:
+
+| Trabajo antiguo | Si se quedó en la cola |
+| --- | --- |
+| `app::modules::webhooks::…` | Nada: `webhooks:dispatch` envía la entrega |
+
 ## De vuelta a Ferrum
 
 Un arreglo que sirve a todos se lleva a Ferrum sin nombres de tu dominio, con su test y su entrada en el CHANGELOG, y vuelve en la siguiente versión.

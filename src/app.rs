@@ -1,3 +1,4 @@
+use ferrum_webhooks::WebhooksServiceProvider;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::middleware::Throttle;
 use laravel::time::ToSpan;
@@ -8,6 +9,7 @@ use crate::config::api::Api;
 use crate::config::dev::DevTools;
 use crate::config::security::Security;
 use crate::config::toggles::Toggles;
+use crate::config::webhooks::EVENTS;
 use crate::core::inertia::HandleInertiaRequests;
 use crate::core::production::ProductionGuard;
 use crate::core::security::browser_policies;
@@ -17,7 +19,6 @@ use crate::models::User;
 use crate::modules::auth::{require_active_account, require_active_api_account};
 use crate::modules::backup::BackupProvider;
 use crate::modules::tenancy::TenancyProvider;
-use crate::modules::webhooks::WebhooksProvider;
 use crate::{config, modules, routes};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -35,7 +36,7 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(SentryProvider);
             providers.add(BackupProvider);
             providers.add(TenancyProvider);
-            providers.add(WebhooksProvider);
+            providers.add(WebhooksServiceProvider::new(EVENTS));
         })
         .with_services(|app| {
             app.instance(PasswordRule::min(10).letters().numbers());

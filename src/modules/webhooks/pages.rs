@@ -1,15 +1,19 @@
+use ferrum_webhooks::{
+    DeliveryStatus, RetryOutcome, WebhookDelivery, WebhookEndpoint, endpoints as actions, event_choices,
+    retry_delivery as requeue,
+};
 use laravel::inertia::{self, Page, props};
 use laravel::lang;
 use laravel::prelude::*;
 use laravel::session::Session;
 use serde_json::json;
 
-use super::input::{StoreEndpoint, UpdateEndpoint, event_choices};
+use super::input::{StoreEndpoint, UpdateEndpoint};
 use super::listing::{DeliveryFilters, EndpointFilters, deliveries, endpoints, summary};
-use super::{actions, delivery};
+use super::policy::WebhookEndpointPolicy;
 use crate::core::access::Choice;
 use crate::core::tables::PageSize;
-use crate::models::{DeliveryStatus, User, WebhookDelivery, WebhookEndpoint, WebhookEndpointPolicy};
+use crate::models::User;
 
 /// El secreto recién generado viaja sólo hasta la siguiente petición.
 const SECRET: &str = "webhooks.secret";
@@ -48,7 +52,7 @@ pub async fn create(actor: Authenticated<User>) -> laravel::Result<Page> {
         "webhooks/Form",
         props! {
             endpoint => None::<WebhookEndpoint>,
-            events => event_choices().collect::<Vec<_>>(),
+            events => event_choices().await?,
         },
     ))
 }
@@ -58,9 +62,9 @@ pub async fn store(
     actor: Authenticated<User>,
     Valid(input): Valid<StoreEndpoint>,
 ) -> laravel::Result<Redirect> {
-    let endpoint = actions::create(&actor, input).await?;
+    let endpoint = actions::create(input.into(), Some(actor.id)).await?;
 
-    session.flash(SECRET, endpoint.secret.as_str());
+    session.flash(SECRET, endpoint.secret.reveal()?);
     inertia::flash("toast", lang::get!("Endpoint guardado correctamente."))?;
 
     Ok(redirect!(show, &endpoint))
@@ -123,13 +127,13 @@ pub async fn edit(actor: Authenticated<User>, endpoint: WebhookEndpoint) -> lara
         "webhooks/Form",
         props! {
             endpoint,
-            events => event_choices().collect::<Vec<_>>(),
+            events => event_choices().await?,
         },
     ))
 }
 
 pub async fn update(endpoint: WebhookEndpoint, Valid(input): Valid<UpdateEndpoint>) -> laravel::Result<Redirect> {
-    let endpoint = actions::update(endpoint, input).await?;
+    let endpoint = actions::update(endpoint, input.into()).await?;
 
     inertia::flash("toast", lang::get!("Endpoint guardado correctamente."))?;
 
@@ -155,7 +159,7 @@ pub async fn rotate_secret(
 
     let endpoint = actions::rotate_secret(endpoint).await?;
 
-    session.flash(SECRET, endpoint.secret.as_str());
+    session.flash(SECRET, endpoint.secret.reveal()?);
     inertia::flash("toast", lang::get!("Cópialo ahora: no se vuelve a mostrar."))?;
 
     Ok(redirect!(show, &endpoint))
@@ -168,10 +172,10 @@ pub async fn retry_delivery(
 ) -> laravel::Result<Redirect> {
     actor.authorize(WebhookEndpointPolicy::update, &endpoint).await?;
 
-    if delivery::retry(delivery).await? {
-        inertia::flash("toast", lang::get!("Entrega reencolada."))?;
-    } else {
-        inertia::flash("error", lang::get!("Esta entrega ya se había entregado."))?;
+    match requeue(&delivery).await? {
+        RetryOutcome::Queued => inertia::flash("toast", lang::get!("Entrega reencolada."))?,
+        RetryOutcome::AlreadyDone => inertia::flash("error", lang::get!("Esta entrega ya se había entregado."))?,
+        RetryOutcome::InProgress => inertia::flash("error", lang::get!("Esta entrega se está enviando ahora mismo."))?,
     }
 
     Ok(Redirect::back())

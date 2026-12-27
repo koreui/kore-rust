@@ -1,8 +1,7 @@
+use ferrum_webhooks::{DeliveryStatus, WebhookDelivery, WebhookEndpoint};
 use laravel::db::{self, Builder, col};
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
-
-use crate::models::{DeliveryStatus, WebhookDelivery, WebhookEndpoint};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]

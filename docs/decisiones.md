@@ -17,6 +17,10 @@ Punto de partida: `kore-laravel` (Laravel 13, Livewire, 62 reglas de arquitectur
 
 De las 62 reglas quedan las que siguen teniendo sentido, con quién verifica cada una: [`architecture/rules.md`](architecture/rules.md).
 
+## Librerías propias
+
+Lo que no depende de `User`, de los permisos ni de la interfaz de Ferrum se extrajo a `ferrum-libs`, para usarlo en proyectos que no parten de este boilerplate y corregirlo una sola vez. A cambio, un proyecto derivado ya no puede retocar ese código en su copia: lo cambia en la librería o deja de usarla. La lista está en la [visión general](architecture/overview.md#librerías).
+
 ## Qué se conserva
 
 - Módulos por dominio, con el núcleo sin depender de ellos.

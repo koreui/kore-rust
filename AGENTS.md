@@ -8,6 +8,7 @@ Boilerplate de Laravel Rust: monolito modular con Inertia, React, TypeScript y T
 - `src/core/` — Núcleo compartido: permisos y roles, errores de la API, Inertia, seguridad.
 - `src/models/` — Un archivo por modelo, con su policy y su factory.
 - `src/modules/<dominio>/` — Un módulo por dominio: `pages.rs` (Inertia), `api.rs`, `input.rs` (validación), `actions.rs` (casos de uso) y `commands.rs`.
+- `../ferrum-libs/crates/` — Librerías propias que Ferrum registra en `src/app.rs`: lo que vale para cualquier aplicación. Su README manda; no se reexportan sus tipos.
 - `src/routes/` — Sólo compone las rutas que expone cada módulo.
 - `database/` — Migraciones y seeders.
 - `resources/js/` — Páginas, componentes y tipos. `types/generated/` lo escribe `cargo test`: no se edita a mano.

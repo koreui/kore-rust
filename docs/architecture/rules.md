@@ -32,7 +32,7 @@ Lo que un módulo ofrece a los demás es un contrato de `src/core/contracts` o u
 ### R7 · `core/contracts` contiene interfaces
 > Verifica: `arch:check` (`contracts_declare_a_trait`)
 
-Un trait y los datos que viajan por él. La implementación está en un módulo.
+Un trait y los datos que viajan por él. La implementación está en un módulo. Los contratos de una librería se importan de ella, sin copiarlos aquí.
 
 ### R9 · Un módulo se registra en `src/modules/mod.rs`
 > Verifica: `arch:check` (`every_module_is_registered`)
@@ -71,7 +71,7 @@ Nueva en Ferrum. En kore la especificación se deducía del código; aquí se de
 ### R17 · El entorno se lee en `src/config`
 > Verifica: clippy (`disallowed-methods`) · `arch:check` (`the_environment_is_read_and_documented_in_one_place`)
 
-Con `#[derive(Section)]`, y cada variable aparece en `.env.example`.
+Con `#[derive(Section)]`, y cada variable aparece en `.env.example`. Las de una librería las lee su propia sección y también van en `.env.example`: que no falte ninguna es manual.
 
 ### R18 · Sin restos de depuración
 > Verifica: clippy (`dbg_macro`, `print_stdout`, `print_stderr`, `todo`)

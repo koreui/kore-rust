@@ -1861,7 +1861,7 @@ dependencies = [
  "async-trait",
  "base64 0.23.1",
  "csv",
- "hex",
+ "ferrum-webhooks",
  "hmac",
  "image",
  "laravel-rust",
@@ -1886,6 +1886,24 @@ dependencies = [
  "utoipa",
  "webauthn-rs",
  "zip",
+]
+
+[[package]]
+name = "ferrum-webhooks"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "hex",
+ "hmac",
+ "httpdate",
+ "laravel-rust",
+ "rand 0.10.5",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.24",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

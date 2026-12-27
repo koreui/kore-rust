@@ -1,18 +1,14 @@
-use app::config::webhooks::{BACKOFF, EVENTS, Webhooks};
 use app::core::access::Permission;
-use app::core::contracts::webhooks::WebhookPublisher;
-use app::core::webhooks::{Signature, sign, webhook_signed};
-use app::models::{DeliveryStatus, User, WebhookDelivery, WebhookEndpoint};
+use app::models::User;
 use app::modules::auth::events::ApiTokenIssued;
-use app::modules::webhooks::events::WebhookDeliveryQueued;
-use laravel::db::{self, col, values};
+use ferrum_webhooks::{DeliveryStatus, WebhookDelivery, WebhookDeliveryQueued, WebhookEndpoint};
+use laravel::db;
 use laravel::event;
 use laravel::http::client;
 use laravel::testing::prelude::*;
 use serde_json::Value;
 
 const EVENT: &str = "auth.api_token.issued";
-const INBOUND_SECRET: &str = "secreto-del-emisor";
 
 fn enabled() -> Application {
     app::testing::configure().with_env("WEBHOOKS_ENABLED", "true").create()
@@ -28,52 +24,20 @@ fn internal_network() -> Application {
         .create()
 }
 
-fn three_attempts() -> Application {
+fn failing_listener() -> Application {
     app::testing::configure()
-        .with_envs([("WEBHOOKS_ENABLED", "true"), ("WEBHOOKS_MAX_ATTEMPTS", "3")])
-        .create()
-}
-
-fn batches_of_two() -> Application {
-    app::testing::configure()
-        .with_envs([("WEBHOOKS_ENABLED", "true"), ("WEBHOOKS_DISPATCH_BATCH", "2")])
-        .create()
-}
-
-fn receiver(enabled: &'static str, secret: &'static str) -> Application {
-    app::testing::configure()
-        .with_envs([("WEBHOOKS_ENABLED", enabled), ("WEBHOOKS_INBOUND_SECRET", secret)])
-        .with_routing(|routing, _| {
-            routing.api(|route| {
-                route
-                    .post("/_test/hooks", async || "recibido")
-                    .middleware(webhook_signed);
-            });
+        .with_events(|events, _| {
+            events.listen_at_dispatch(
+                async |_: laravel::event::Event<ApiTokenIssued>| -> laravel::Result<()> {
+                    Err(laravel::Error::msg("no se pudo publicar"))
+                },
+            );
         })
         .create()
 }
 
-fn receiving() -> Application {
-    receiver("true", INBOUND_SECRET)
-}
-
-fn receiving_without_a_secret() -> Application {
-    receiver("true", "")
-}
-
-fn receiving_with_the_module_off() -> Application {
-    receiver("false", INBOUND_SECRET)
-}
-
 async fn manager() -> laravel::Result<User> {
     User::factory().allowed([Permission::WebhooksManage]).create().await
-}
-
-async fn publish(event: &str) -> laravel::Result<()> {
-    laravel::resolve::<dyn WebhookPublisher>()
-        .await?
-        .publish(event, json!({ "id": 7, "total": "10.00" }))
-        .await
 }
 
 async fn status_of(delivery: &WebhookDelivery) -> laravel::Result<DeliveryStatus> {
@@ -87,85 +51,6 @@ fn form(name: &str, url: &str, events: &[&str]) -> Value {
 mod outbox {
     use super::*;
 
-    #[laravel::test(app = enabled)]
-    async fn writes_a_row_per_active_and_subscribed_endpoint(_app: Application) -> laravel::Result<()> {
-        let events = event::fake().only::<WebhookDeliveryQueued>();
-        let all = WebhookEndpoint::factory().create().await?;
-        let exact = WebhookEndpoint::factory().subscribed_to(&[EVENT]).create().await?;
-        WebhookEndpoint::factory()
-            .subscribed_to(&["orders.paid"])
-            .create()
-            .await?;
-        WebhookEndpoint::factory().inactive().create().await?;
-
-        publish(EVENT).await?;
-
-        let deliveries = WebhookDelivery::query()
-            .order_by(WebhookDelivery::id.asc())
-            .get()
-            .await?;
-        let endpoints: Vec<_> = deliveries.iter().map(|delivery| delivery.endpoint_id).collect();
-        assert_eq!(endpoints, [all.id, exact.id]);
-
-        for delivery in &deliveries {
-            assert_eq!((delivery.status, delivery.attempts), (DeliveryStatus::Pending, 0));
-            assert_eq!(delivery.event, EVENT);
-            assert_eq!(delivery.payload, json!({ "id": 7, "total": "10.00" }));
-            assert!(delivery.next_attempt_at.is_some());
-        }
-
-        events.assert_dispatched_times::<WebhookDeliveryQueued>(2);
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn rejects_an_event_outside_the_catalog(_app: Application) -> laravel::Result<()> {
-        WebhookEndpoint::factory().create().await?;
-
-        assert!(publish("orders.inventado").await.is_err());
-        assert_eq!(WebhookDelivery::query().count().await?, 0);
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn is_rolled_back_with_the_transaction(_app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        WebhookEndpoint::factory().create().await?;
-
-        let result: laravel::Result<()> = db::transaction(async |_| {
-            publish(EVENT).await?;
-
-            Err(laravel::Error::msg("el pedido falló después de publicar"))
-        })
-        .await;
-
-        assert!(result.is_err());
-        assert_eq!(WebhookDelivery::query().count().await?, 0);
-        http.assert_nothing_sent();
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn delivers_only_after_the_commit(_app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        WebhookEndpoint::factory().create().await?;
-
-        db::transaction(async |_| {
-            publish(EVENT).await?;
-            http.assert_nothing_sent();
-
-            Ok(())
-        })
-        .await?;
-
-        http.assert_sent_count(1);
-
-        Ok(())
-    }
-
     async fn issue_token(user: &User) -> laravel::Result<()> {
         ApiTokenIssued {
             user: user.clone(),
@@ -178,6 +63,21 @@ mod outbox {
         }
         .dispatch()
         .await
+    }
+
+    /// Si un listener de la transacción falla, tampoco queda el token.
+    #[laravel::test(app = failing_listener)]
+    async fn a_token_is_not_issued_without_its_webhook(app: Application) -> laravel::Result<()> {
+        let user = User::factory().create().await?;
+
+        app.post("/api/v1/auth/login")
+            .json(json!({ "email": user.email, "password": "password", "device_name": "iPhone" }))
+            .await
+            .assert_status(500);
+
+        assert_eq!(db::table("personal_access_tokens").count().await?, 0);
+
+        Ok(())
     }
 
     #[laravel::test(app = enabled)]
@@ -203,360 +103,6 @@ mod outbox {
             }),
         );
         http.assert_sent_count(1);
-
-        Ok(())
-    }
-}
-
-mod delivering {
-    use super::*;
-
-    async fn attempt(delivery: &WebhookDelivery) -> laravel::Result<WebhookDelivery> {
-        WebhookDeliveryQueued {
-            delivery_id: delivery.id,
-            event: delivery.event.clone(),
-        }
-        .dispatch()
-        .await?;
-
-        WebhookDelivery::find_or_fail(delivery.id).await
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn a_2xx_closes_the_delivery(_app: Application) -> laravel::Result<()> {
-        let _http = client::fake().with("example.test/*", 204);
-        let delivery = WebhookDelivery::factory().create().await?;
-
-        let delivery = attempt(&delivery).await?;
-
-        assert_eq!((delivery.status, delivery.attempts), (DeliveryStatus::Delivered, 1));
-        assert_eq!(delivery.response_status, Some(204));
-        assert!(delivery.delivered_at.is_some());
-        assert_eq!((delivery.next_attempt_at, delivery.last_error), (None, None));
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn the_request_is_signed_and_identifies_the_delivery(_app: Application) -> laravel::Result<()> {
-        let http = client::fake().with("example.test/*", 200);
-        let delivery = WebhookDelivery::factory().create().await?;
-        let endpoint = WebhookEndpoint::find_or_fail(delivery.endpoint_id).await?;
-
-        attempt(&delivery).await?;
-
-        http.assert_sent(|request| {
-            let body: Value = request.json().unwrap();
-            let signature = Signature::parse(request.header("X-Kore-Signature").unwrap()).unwrap();
-            let now = laravel::now().timestamp().as_second();
-
-            request.method() == "POST"
-                && request.url() == endpoint.url
-                && request.has_header("content-type", "application/json")
-                && request.has_header("X-Kore-Event", EVENT)
-                && request.has_header("X-Kore-Delivery", &delivery.uuid.to_string())
-                && body["id"] == delivery.uuid.to_string()
-                && body["event"] == EVENT
-                && body["attempt"] == 1
-                && body["data"] == delivery.payload
-                && body["created_at"].as_str().unwrap().ends_with("+00:00")
-                && signature.verifies(&endpoint.secret, request.body(), 300, now)
-        });
-
-        Ok(())
-    }
-
-    #[laravel::test(app = three_attempts)]
-    async fn a_failure_backs_off_until_the_attempts_run_out(app: Application) -> laravel::Result<()> {
-        let _http = client::fake().with("example.test/*", 503);
-        app.freeze_second();
-        let delivery = WebhookDelivery::factory().create().await?;
-
-        let first = attempt(&delivery).await?;
-        assert_eq!((first.status, first.attempts), (DeliveryStatus::Failed, 1));
-        assert_eq!(first.response_status, Some(503));
-        assert_eq!(first.last_error.as_deref(), Some("HTTP 503"));
-        assert_eq!(first.next_attempt_at, Some((laravel::now() + 60.seconds()).timestamp()));
-
-        let second = attempt(&delivery).await?;
-        assert_eq!(second.attempts, 2);
-        assert_eq!(
-            second.next_attempt_at,
-            Some((laravel::now() + 300.seconds()).timestamp())
-        );
-
-        let third = attempt(&delivery).await?;
-        assert_eq!((third.status, third.attempts), (DeliveryStatus::Exhausted, 3));
-        assert_eq!(third.next_attempt_at, None);
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn an_unreadable_secret_does_not_stop_the_others(app: Application) -> laravel::Result<()> {
-        let _http = client::fake().with("example.test/*", 200);
-        let broken = WebhookDelivery::factory().create().await?;
-        let healthy = WebhookDelivery::factory().create().await?;
-        db::table("webhook_endpoints")
-            .filter(col("id").eq(broken.endpoint_id.cast_signed()))
-            .update(values! { secret: "cifrado con otra APP_KEY" })
-            .await?;
-
-        app.command("webhooks:dispatch").await.assert_successful();
-
-        assert_eq!(status_of(&healthy).await?, DeliveryStatus::Delivered);
-        let broken = WebhookDelivery::find_or_fail(broken.id).await?;
-        assert_eq!((broken.status, broken.attempts), (DeliveryStatus::Failed, 1));
-        assert!(broken.next_attempt_at.is_some_and(|at| at > laravel::now().timestamp()));
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn a_connection_error_is_noted_without_failing_the_job(_app: Application) -> laravel::Result<()> {
-        let _http = client::fake().with("example.test/*", client::failed_connection());
-        let delivery = WebhookDelivery::factory().create().await?;
-
-        let delivery = attempt(&delivery).await?;
-
-        assert_eq!((delivery.status, delivery.attempts), (DeliveryStatus::Failed, 1));
-        assert_eq!(delivery.response_status, None);
-        assert!(delivery.last_error.is_some_and(|error| !error.is_empty()));
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn a_redirect_is_a_failure(_app: Application) -> laravel::Result<()> {
-        let http = client::fake().with(
-            "example.test/*",
-            client::response()
-                .status(302)
-                .header("location", "https://169.254.169.254/"),
-        );
-        let delivery = WebhookDelivery::factory().create().await?;
-
-        let delivery = attempt(&delivery).await?;
-
-        assert_eq!(delivery.last_error.as_deref(), Some("HTTP 302"));
-        http.assert_sent_count(1);
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn an_internal_address_is_never_contacted(_app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        let endpoint = WebhookEndpoint::factory()
-            .create()
-            .url("https://169.254.169.254/latest/meta-data/")
-            .await?;
-        let delivery = WebhookDelivery::factory()
-            .for_(WebhookDelivery::endpoint, &endpoint)
-            .create()
-            .await?;
-
-        let delivery = attempt(&delivery).await?;
-
-        assert_eq!(delivery.status, DeliveryStatus::Failed);
-        assert!(
-            delivery
-                .last_error
-                .is_some_and(|error| error.contains("169.254.169.254"))
-        );
-        http.assert_nothing_sent();
-
-        Ok(())
-    }
-
-    /// Sin fake: el nombre resuelve a una dirección interna y el cliente se niega a conectar.
-    #[laravel::test(app = enabled)]
-    async fn a_name_that_resolves_to_an_internal_address_is_refused(_app: Application) -> laravel::Result<()> {
-        let endpoint = WebhookEndpoint::factory()
-            .create()
-            .url("https://localhost:1/hooks")
-            .await?;
-        let delivery = WebhookDelivery::factory()
-            .for_(WebhookDelivery::endpoint, &endpoint)
-            .create()
-            .await?;
-
-        let delivery = attempt(&delivery).await?;
-
-        assert_eq!(delivery.status, DeliveryStatus::Failed);
-        assert!(delivery.last_error.is_some_and(|error| error.contains("red interna")));
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn a_closed_or_missing_delivery_is_not_sent(_app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        let delivery = WebhookDelivery::factory().delivered(0).create().await?;
-
-        attempt(&delivery).await?;
-        WebhookDeliveryQueued {
-            delivery_id: 9_999,
-            event: EVENT.into(),
-        }
-        .dispatch()
-        .await?;
-
-        http.assert_nothing_sent();
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn a_disabled_endpoint_closes_it_without_spending_attempts(_app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        let endpoint = WebhookEndpoint::factory().inactive().create().await?;
-        let delivery = WebhookDelivery::factory()
-            .for_(WebhookDelivery::endpoint, &endpoint)
-            .create()
-            .await?;
-
-        let delivery = attempt(&delivery).await?;
-
-        http.assert_nothing_sent();
-        assert_eq!((delivery.status, delivery.attempts), (DeliveryStatus::Exhausted, 0));
-        assert!(delivery.last_error.is_some_and(|error| error.contains("desactivado")));
-
-        Ok(())
-    }
-}
-
-mod commands {
-    use super::*;
-
-    #[laravel::test(app = enabled)]
-    async fn dispatch_sends_only_what_is_due(app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        let due = WebhookDelivery::factory().create().await?;
-        let later = WebhookDelivery::factory().retrying_in(3_600).create().await?;
-        WebhookDelivery::factory().delivered(0).create().await?;
-        WebhookDelivery::factory().exhausted(0).create().await?;
-
-        app.command("webhooks:dispatch").await.assert_successful();
-
-        http.assert_sent_count(1);
-        assert_eq!(status_of(&due).await?, DeliveryStatus::Delivered);
-        assert_eq!(status_of(&later).await?, DeliveryStatus::Failed);
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn dispatch_can_be_rehearsed(app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        let delivery = WebhookDelivery::factory().create().await?;
-
-        app.command("webhooks:dispatch --dry-run")
-            .await
-            .assert_successful()
-            .assert_error_output_contains("se intentarían 1 entrega(s)");
-
-        http.assert_nothing_sent();
-        assert_eq!(status_of(&delivery).await?, DeliveryStatus::Pending);
-
-        Ok(())
-    }
-
-    #[laravel::test(app = batches_of_two)]
-    async fn dispatch_respects_the_batch(app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        WebhookDelivery::factory().count(5).create().await?;
-
-        app.command("webhooks:dispatch").await.assert_successful();
-        http.assert_sent_count(2);
-
-        app.command("webhooks:dispatch --limit=1").await.assert_successful();
-        http.assert_sent_count(3);
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn prune_takes_only_old_closed_deliveries(app: Application) -> laravel::Result<()> {
-        WebhookDelivery::factory().delivered(40).create().await?;
-        WebhookDelivery::factory().exhausted(40).create().await?;
-        let recent = WebhookDelivery::factory().delivered(5).create().await?;
-        let open = WebhookDelivery::factory()
-            .retrying_in(600)
-            .create()
-            .created_at(laravel::now() - (40 * 24).hours())
-            .await?;
-
-        app.command("webhooks:prune --dry-run")
-            .await
-            .assert_successful()
-            .assert_error_output_contains("se borrarían 2 entrega(s)");
-        assert_eq!(WebhookDelivery::query().count().await?, 4);
-
-        app.command("webhooks:prune").await.assert_successful();
-        let left = WebhookDelivery::query()
-            .order_by(WebhookDelivery::id.asc())
-            .pluck(WebhookDelivery::id)
-            .await?;
-        assert_eq!(left, [recent.id, open.id]);
-
-        app.command("webhooks:prune --days=3").await.assert_successful();
-        app.assert_model_missing(&recent).await;
-        app.assert_model_exists(&open).await;
-
-        Ok(())
-    }
-}
-
-mod receiving {
-    use super::*;
-
-    const BODY: &str = r#"{"event": "orders.created",  "name": "  con espacios  "}"#;
-
-    fn header(secret: &str, offset: i64) -> laravel::Result<String> {
-        sign(secret, laravel::now().timestamp().as_second() + offset, BODY.as_bytes())
-    }
-
-    async fn post(app: &Application, header: &str, body: &'static str) -> laravel::testing::TestResponse {
-        app.post("/api/_test/hooks")
-            .header("x-kore-signature", header)
-            .header("content-type", "application/json")
-            .body(body)
-            .await
-    }
-
-    #[laravel::test(app = receiving)]
-    async fn only_a_fresh_signature_of_the_exact_body_gets_in(app: Application) -> laravel::Result<()> {
-        post(&app, &header(INBOUND_SECRET, 0)?, BODY).await.assert_ok();
-
-        post(&app, &header("otro-secreto", 0)?, BODY)
-            .await
-            .assert_unauthorized();
-        post(&app, &header(INBOUND_SECRET, 0)?, r#"{"event":"orders.deleted"}"#)
-            .await
-            .assert_unauthorized();
-        post(&app, &header(INBOUND_SECRET, -600)?, BODY)
-            .await
-            .assert_unauthorized();
-        post(&app, &header(INBOUND_SECRET, 600)?, BODY)
-            .await
-            .assert_unauthorized();
-        post(&app, "sin formato", BODY).await.assert_unauthorized();
-        app.post("/api/_test/hooks").await.assert_unauthorized();
-
-        Ok(())
-    }
-
-    #[laravel::test(app = receiving_without_a_secret)]
-    async fn without_a_secret_the_route_does_not_exist(app: Application) -> laravel::Result<()> {
-        post(&app, &header(INBOUND_SECRET, 0)?, BODY).await.assert_not_found();
-
-        Ok(())
-    }
-
-    #[laravel::test(app = receiving_with_the_module_off)]
-    async fn with_the_module_off_the_route_does_not_exist(app: Application) -> laravel::Result<()> {
-        post(&app, &header(INBOUND_SECRET, 0)?, BODY).await.assert_not_found();
 
         Ok(())
     }
@@ -607,8 +153,8 @@ mod screens {
         let unchanged = WebhookEndpoint::query().first_or_fail().await?;
         assert_eq!(WebhookEndpoint::query().count().await?, 1);
         assert_eq!(
-            (&unchanged.name, &*unchanged.secret),
-            (&endpoint.name, &*endpoint.secret)
+            (&unchanged.name, unchanged.secret.reveal()?),
+            (&endpoint.name, endpoint.secret.reveal()?)
         );
         assert_eq!(status_of(&delivery).await?, DeliveryStatus::Exhausted);
 
@@ -640,10 +186,11 @@ mod screens {
         let endpoint = WebhookEndpoint::query().first_or_fail().await?;
         assert_eq!(endpoint.name, "Panel central");
         assert_eq!(endpoint.created_by, Some(manager.id));
-        assert_eq!(endpoint.secret.len(), 48);
+        assert_eq!(endpoint.secret.reveal()?.len(), 48);
 
+        let secret = endpoint.secret.reveal()?.to_owned();
         let stored: Option<String> = db::table("webhook_endpoints").value("secret").await?;
-        assert!(stored.is_some_and(|stored| !stored.contains(&*endpoint.secret)));
+        assert!(stored.is_some_and(|stored| !stored.contains(&secret)));
         assert!(json!(endpoint).get("secret").is_none());
 
         let path = format!("/webhooks/{}", endpoint.uuid);
@@ -657,7 +204,7 @@ mod screens {
         app.get(&path)
             .acting_as(&manager)
             .await
-            .assert_dont_see(&endpoint.secret);
+            .assert_dont_see(endpoint.secret.reveal()?);
 
         Ok(())
     }
@@ -780,7 +327,7 @@ mod screens {
         assert_eq!(updated.url, "https://otro.example.test/hooks");
         assert_eq!(*updated.subscribed_events, [EVENT]);
         assert!(!updated.active);
-        assert_eq!(*updated.secret, *endpoint.secret);
+        assert_eq!(updated.secret.reveal()?, endpoint.secret.reveal()?);
 
         Ok(())
     }
@@ -795,10 +342,10 @@ mod screens {
             .await;
 
         let rotated = WebhookEndpoint::find_or_fail(endpoint.id).await?;
-        assert_ne!(*rotated.secret, *endpoint.secret);
+        assert_ne!(rotated.secret.reveal()?, endpoint.secret.reveal()?);
         response
             .assert_redirect_to(format!("/webhooks/{}", endpoint.uuid))
-            .assert_session_has("webhooks.secret", rotated.secret.as_str());
+            .assert_session_has("webhooks.secret", rotated.secret.reveal()?);
 
         Ok(())
     }
@@ -929,70 +476,5 @@ mod screens {
         events.assert_dispatched_times::<WebhookDeliveryQueued>(1);
 
         Ok(())
-    }
-}
-
-mod toggle {
-    use super::*;
-
-    #[laravel::test]
-    async fn off_hides_everything_but_the_tables(app: Application) -> laravel::Result<()> {
-        let http = client::fake();
-        let user = User::factory().allowed([Permission::WebhooksManage]).create().await?;
-        let delivery = WebhookDelivery::factory().create().await?;
-
-        app.get("/webhooks").acting_as(&user).await.assert_not_found();
-        app.command("webhooks:dispatch").await.assert_failed();
-        app.command("webhooks:prune").await.assert_failed();
-        assert!(laravel::resolve::<dyn WebhookPublisher>().await.is_err());
-
-        ApiTokenIssued {
-            user,
-            token_id: 7,
-            token_name: "CLI".into(),
-            device_id: None,
-            platform: None,
-            app_version: None,
-            replaces: None,
-        }
-        .dispatch()
-        .await?;
-        WebhookDeliveryQueued {
-            delivery_id: delivery.id,
-            event: EVENT.into(),
-        }
-        .dispatch()
-        .await?;
-
-        http.assert_nothing_sent();
-        assert_eq!(WebhookDelivery::query().count().await?, 1);
-        app.command("schedule:list")
-            .await
-            .assert_successful()
-            .assert_output_missing("webhooks:");
-
-        Ok(())
-    }
-
-    #[laravel::test(app = enabled)]
-    async fn on_schedules_both_commands(app: Application) {
-        app.command("schedule:list")
-            .await
-            .assert_successful()
-            .assert_output_contains("webhooks:dispatch")
-            .assert_output_contains("webhooks:prune");
-    }
-
-    #[laravel::test]
-    async fn the_defaults_are_safe(app: Application) {
-        let config = app.config().section::<Webhooks>();
-
-        assert!(config.require_https);
-        assert!(!config.allow_private_networks);
-        assert_eq!(config.inbound_secret, None);
-        assert_eq!(config.tolerance_seconds, 300);
-        assert!(BACKOFF.is_sorted());
-        assert!(config.max_attempts as usize > BACKOFF.len());
-        assert!(EVENTS.iter().any(|(name, _)| *name == EVENT));
     }
 }

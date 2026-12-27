@@ -98,7 +98,6 @@ pub fn schedule(schedule: &mut Schedule, toggles: &Toggles) {
     pdf::schedule(schedule, toggles);
     platform::schedule(schedule, toggles);
     tenancy::schedule(schedule, toggles);
-    webhooks::schedule(schedule, toggles);
 }
 
 /// Los comandos que sólo existen con su módulo encendido. Los demás se descubren solos.

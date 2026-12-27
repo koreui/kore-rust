@@ -12,8 +12,6 @@ mod passkey;
 mod setting;
 mod tenant;
 mod user;
-mod webhook_delivery;
-mod webhook_endpoint;
 
 pub use activity::Activity;
 pub use device::{Device, DeviceFactory, DevicePolicy, Platform};
@@ -29,5 +27,3 @@ pub use passkey::Passkey;
 pub use setting::{Setting, SettingPolicy};
 pub use tenant::{Domain, Tenant, TenantFactory};
 pub use user::{User, UserFactory, UserPolicy};
-pub use webhook_delivery::{DeliveryStatus, WebhookDelivery, WebhookDeliveryFactory};
-pub use webhook_endpoint::{WebhookEndpoint, WebhookEndpointFactory, WebhookEndpointPolicy};
