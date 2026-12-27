@@ -29,6 +29,7 @@ pub fn services(app: &mut Registrar, toggles: &Toggles) {
     e2e::services(app, toggles);
     notifications::services(app, toggles);
     pdf::services(app, toggles);
+    health::services(app, toggles);
 }
 
 pub fn web_routes(route: &mut Router, toggles: &Toggles) {
@@ -81,7 +82,6 @@ pub fn schedule(schedule: &mut Schedule, toggles: &Toggles) {
     devices::schedule(schedule, toggles);
     docs::schedule(schedule, toggles);
     e2e::schedule(schedule, toggles);
-    health::schedule(schedule);
     notifications::schedule(schedule, toggles);
     pdf::schedule(schedule, toggles);
     platform::schedule(schedule, toggles);

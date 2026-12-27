@@ -40,6 +40,11 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
     - Si un disco falla, se sigue con los demás. Si falta una carpeta de `BACKUP_SOURCES`, la copia falla.
     - La limpieza por tamaño conserva al menos tres copias completas.
 - **Inquilinos** usa la librería `ferrum-tenancy`. Fuera de producción, una consulta que alcanza un modelo de inquilino sin filtrar falla con `UnscopedQuery`; se cambia con `TENANCY_GUARD`.
+- **Salud** usa la librería `ferrum-health`:
+    - Las comprobaciones corren a la vez, con un límite de diez segundos cada una.
+    - Los avisos salen y `/health/json` responde aunque la base o la caché estén caídas. `/health/json` ya no usa sesión.
+    - Si un aviso no se puede mandar, se intenta de nuevo al minuto siguiente.
+    - En `/health/json`, `meta.newest` de `Backups` es una lista de pares de disco y fecha.
 - **Mx** usa la librería `ferrum-mx`:
     - El importe en letra dice «UN PESO» y «UN MILLÓN DE PESOS», no «UN PESOS» ni «UN MILLÓN PESOS».
     - La importación rechaza un archivo cortado o vacío, y al terminar olvida las consultas en caché.
@@ -55,5 +60,7 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
 - Para auditar un modelo, `ferrum_audit::audited!` sustituye a `impl Audited` y a los tres listeners. `crate::models::Activity` está en `ferrum_audit`, y `Activity::record` recibe `Option<Causer>`.
 - `storage/app/public` y `storage/app/private` tienen que existir: ahora están en el repositorio. En un volumen de Docker que ya existía hay que crearlas (`docs/ops/upgrading.md`).
 - `crate::core::contracts::backups::Backups` es `ferrum_backup::status()`.
+- `crate::models::{HealthCheckResult, HealthStatus}` están en `ferrum_health`. `crate::core::alerts` ya no existe: para avisar a operaciones, escribe un `Mailable` propio.
+- Una comprobación propia implementa `ferrum_health::Check` y se añade con `app.health_checks().add(…)`.
 - Tablas y columnas nuevas: `received_webhooks`, `webhook_deliveries.claim`, `media.thumbnails` y `media.missing_at`.
-- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY`, `WEBHOOKS_PROCESS_TIMEOUT`, `FILES_IMAGE_MAX_PIXELS`, `FILES_IMAGE_MAX_MEMORY_MB`, `AUDIT_ENABLED`, `AUDIT_RETENTION_DAYS`, `BACKUP_SOURCES`, `BACKUP_KEEP_*` y `BACKUP_DUMP_TIMEOUT_MINUTES`.
+- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY`, `WEBHOOKS_PROCESS_TIMEOUT`, `FILES_IMAGE_MAX_PIXELS`, `FILES_IMAGE_MAX_MEMORY_MB`, `AUDIT_ENABLED`, `AUDIT_RETENTION_DAYS`, `BACKUP_SOURCES`, `BACKUP_KEEP_*`, `BACKUP_DUMP_TIMEOUT_MINUTES`, `HEALTH_ENABLED`, `HEALTH_ALERT_*`, `HEALTH_CHECK_TIMEOUT_SECONDS`, `HEALTH_HISTORY_DAYS` y `HEALTH_DISK_*`.

@@ -5,10 +5,12 @@ import { EmptyState } from '@/components/empty-state';
 import { AppLayout } from '@/layouts/app-layout';
 import { useDateTime } from '@/lib/dates';
 import { useT } from '@/lib/t';
-import type { HealthStatus } from '@/types/generated/HealthStatus';
+
+/** `HealthStatus`, de `ferrum-health`. */
+type HealthStatus = 'ok' | 'warning' | 'failed' | 'crashed';
 
 interface Result {
-    id: number;
+    check_name: string;
     check_label: string;
     status: HealthStatus;
     short_summary: string;
@@ -44,7 +46,10 @@ export default function Show({ results, finished_at }: { results: Result[]; fini
                     </p>
                     <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
                         {results.map((result) => (
-                            <li key={result.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+                            <li
+                                key={result.check_name}
+                                className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3"
+                            >
                                 <span className="font-medium">{result.check_label}</span>
                                 <span className="text-sm text-muted">
                                     {result.notification_message || result.short_summary}

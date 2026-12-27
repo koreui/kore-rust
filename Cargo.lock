@@ -1863,6 +1863,7 @@ dependencies = [
  "ferrum-audit",
  "ferrum-backup",
  "ferrum-files",
+ "ferrum-health",
  "ferrum-mx",
  "ferrum-tenancy",
  "ferrum-webhooks",
@@ -1873,7 +1874,6 @@ dependencies = [
  "pulldown-cmark",
  "regex",
  "rmcp",
- "rustix",
  "sentry",
  "serde",
  "serde_json",
@@ -1926,6 +1926,20 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
+]
+
+[[package]]
+name = "ferrum-health"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "laravel-rust",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "tokio",
 ]
 
 [[package]]

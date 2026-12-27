@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
+use ferrum_health::HealthConfig;
 use laravel::console::command;
 use rmcp::handler::server::wrapper::{Json, Parameters};
 use rmcp::model::{Implementation, ServerCapabilities, ServerConfig};
@@ -12,7 +13,6 @@ use serde::{Deserialize, Serialize};
 use tokio::fs;
 
 use super::arch;
-use crate::config::health::Health;
 use crate::config::services::Sentry;
 use crate::config::toggles::{Toggles, toggles};
 use crate::core::access::{Permission, Role};
@@ -280,7 +280,7 @@ fn settings() -> Vec<Setting> {
         },
         Setting {
             variable: "HEALTH_SECRET_TOKEN",
-            configured: filled(&config.section::<Health>().secret_token),
+            configured: filled(&config.section::<HealthConfig>().secret_token),
             note: "Protege /health/json, que sin él no responde.",
         },
     ]

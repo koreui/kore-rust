@@ -1,28 +1,22 @@
-//! Comprobaciones de la instalación: `/health` para personas, `/health/json` para monitores.
+//! La página `/health` y la comprobación de las copias. Lo demás, también `/health/json`, es de
+//! `ferrum-health`.
 
-mod checks;
-mod commands;
-mod heartbeat;
+mod backups;
 mod pages;
-mod results;
 
+use ferrum_health::RegistersHealthChecks as _;
 use laravel::auth::Authenticate;
+use laravel::container::Registrar;
 use laravel::prelude::*;
-use laravel::schedule::Schedule;
+
+use crate::config::toggles::Toggles;
+
+pub fn services(app: &mut Registrar, toggles: &Toggles) {
+    if toggles.backup {
+        app.health_checks().add(backups::BackupsCheck);
+    }
+}
 
 pub fn web_routes(route: &mut Router) {
     route.get("/health", pages::show).middleware(Authenticate);
-    route.get("/health/json", pages::json);
-}
-
-pub fn schedule(schedule: &mut Schedule) {
-    schedule
-        .command("health:check")
-        .every_minute()
-        .without_overlapping()
-        .on_one_runner();
-    schedule
-        .command("health:schedule-check-heartbeat")
-        .every_minute()
-        .on_one_runner();
 }

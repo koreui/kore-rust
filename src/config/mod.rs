@@ -7,7 +7,6 @@ pub mod docs;
 pub mod e2e;
 pub mod features;
 pub mod files;
-pub mod health;
 pub mod notifications;
 pub mod numbering;
 pub mod passkeys;

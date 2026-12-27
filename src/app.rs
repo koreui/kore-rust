@@ -1,6 +1,7 @@
 use ferrum_audit::{AuditServiceProvider, RememberCauser};
 use ferrum_backup::BackupServiceProvider;
 use ferrum_files::FilesServiceProvider;
+use ferrum_health::HealthServiceProvider;
 use ferrum_mx::MxProvider;
 use ferrum_tenancy::TenancyProvider;
 use ferrum_webhooks::WebhooksServiceProvider;
@@ -42,6 +43,7 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(ProductionGuard);
             providers.add(SentryProvider);
             providers.add(BackupServiceProvider);
+            providers.add(HealthServiceProvider);
             providers.add(AuditServiceProvider);
             providers.add(TenancyProvider);
             providers.add(MxProvider);

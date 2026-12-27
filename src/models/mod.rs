@@ -1,5 +1,4 @@
 mod device;
-mod health_check_result;
 mod invitation_code;
 mod notification;
 mod notification_preference;
@@ -9,7 +8,6 @@ mod setting;
 mod user;
 
 pub use device::{Device, DeviceFactory, DevicePolicy, Platform};
-pub use health_check_result::{HealthCheckResult, HealthStatus};
 pub use invitation_code::{InvitationCode, InvitationCodeFactory, InvitationCodePolicy};
 pub use notification::{Notification, NotificationFactory, NotificationPolicy};
 pub use notification_preference::{NotificationPreference, NotificationPreferenceFactory};

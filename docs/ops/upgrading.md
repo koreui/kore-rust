@@ -43,6 +43,7 @@ Antes de desplegar la versión que las estrena, deja que los workers vacíen la 
 | --- | --- |
 | `app::modules::webhooks::…` | Nada: `webhooks:dispatch` envía la entrega |
 | `app::modules::files::…` | Con `FILES_ENABLED`, nada: `files:retry` retoma el archivo |
+| `app::modules::health::…` | Nada: es el latido de la cola, que se repite cada minuto |
 
 Con `BACKUP_ENABLED`, crea las carpetas que se copian: un volumen de Docker que ya existía no las recibe de la imagen, y si falta una la copia falla.
 

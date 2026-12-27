@@ -2,7 +2,6 @@
 
 pub mod access;
 pub mod account;
-pub mod alerts;
 pub mod api;
 pub mod client_version;
 pub mod contracts;
