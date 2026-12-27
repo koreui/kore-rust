@@ -80,7 +80,6 @@ pub fn api_docs(toggles: &Toggles) -> OpenApi {
 pub fn schedule(schedule: &mut Schedule, toggles: &Toggles) {
     auth::schedule(schedule, toggles);
     backup::schedule(schedule, toggles);
-    users::schedule(schedule, toggles);
     devices::schedule(schedule, toggles);
     docs::schedule(schedule, toggles);
     e2e::schedule(schedule, toggles);

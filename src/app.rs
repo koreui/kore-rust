@@ -1,3 +1,4 @@
+use ferrum_audit::{AuditServiceProvider, RememberCauser};
 use ferrum_files::FilesServiceProvider;
 use ferrum_mx::MxProvider;
 use ferrum_tenancy::TenancyProvider;
@@ -18,7 +19,7 @@ use crate::core::inertia::HandleInertiaRequests;
 use crate::core::production::ProductionGuard;
 use crate::core::security::browser_policies;
 use crate::core::sentry::{SentryProvider, remember_request};
-use crate::core::{api, audit, errors};
+use crate::core::{api, errors};
 use crate::models::User;
 use crate::modules::auth::{require_active_account, require_active_api_account};
 use crate::modules::backup::BackupProvider;
@@ -41,6 +42,7 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(ProductionGuard);
             providers.add(SentryProvider);
             providers.add(BackupProvider);
+            providers.add(AuditServiceProvider);
             providers.add(TenancyProvider);
             providers.add(MxProvider);
             providers.add(
@@ -108,7 +110,7 @@ pub fn configure() -> ApplicationBuilder {
                         web.append(require_active_account);
                     }
 
-                    web.append(audit::remember_causer);
+                    web.append(RememberCauser::<User>::new());
                 })
                 .api(|group| {
                     group.prepend(api::audit_log);
@@ -119,7 +121,7 @@ pub fn configure() -> ApplicationBuilder {
                         group.append(require_active_api_account);
                     }
 
-                    group.append(audit::remember_causer);
+                    group.append(RememberCauser::<User>::new());
                 });
         })
         .with_errors(|errors, _| {

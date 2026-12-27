@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 
+use ferrum_audit::AuditCauser;
 use ferrum_files::FileOwner;
 use laravel::auth::social::Provider;
 use laravel::auth::{Access, Authenticatable, MustVerifyEmail, RememberToken, TwoFactorCredentials, policy};
@@ -79,6 +80,14 @@ impl User {
             .copied()
             .chain(permissions)
             .all(|permission| self.has_permission(permission))
+    }
+}
+
+impl AuditCauser for User {
+    const KIND: &'static str = "User";
+
+    fn causer_id(&self) -> u64 {
+        self.id
     }
 }
 

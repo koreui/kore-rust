@@ -11,7 +11,6 @@ mod status;
 
 use laravel::auth::{Authenticate, RequireScopes, RequireVerifiedEmail};
 use laravel::prelude::*;
-use laravel::schedule::Schedule;
 use utoipa::OpenApi as _;
 use utoipa::openapi::OpenApi;
 
@@ -67,12 +66,4 @@ pub fn api_routes(route: &mut Router, _toggles: &Toggles) {
 
 pub fn api_docs() -> OpenApi {
     api::ApiDocs::openapi()
-}
-
-pub fn schedule(schedule: &mut Schedule, _toggles: &Toggles) {
-    schedule
-        .command("activitylog:clean")
-        .daily()
-        .without_overlapping()
-        .on_one_runner();
 }

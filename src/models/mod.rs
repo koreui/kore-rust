@@ -1,4 +1,3 @@
-mod activity;
 mod device;
 mod health_check_result;
 mod invitation_code;
@@ -9,7 +8,6 @@ mod passkey;
 mod setting;
 mod user;
 
-pub use activity::Activity;
 pub use device::{Device, DeviceFactory, DevicePolicy, Platform};
 pub use health_check_result::{HealthCheckResult, HealthStatus};
 pub use invitation_code::{InvitationCode, InvitationCodeFactory, InvitationCodePolicy};

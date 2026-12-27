@@ -37,11 +37,18 @@ Con `AUTH_INVITATIONS`, la edición muestra el estado y permite activar o suspen
 
 ## Auditoría
 
-Cada alta, cambio y borrado de `User` deja una fila en `activity_log` con lo que cambió (`attributes` y `old`) y quién lo hizo, dentro de la misma transacción. Sólo se guardan `name`, `email`, `account_status` y `role`; un cambio que no toca ninguno no se registra.
+Cada alta, cambio y borrado de `User` deja una fila en `activity_log` con lo que cambió (`attributes` y `old`) y quién lo hizo, dentro de la misma transacción. Sólo se guardan `name`, `email`, `account_status`, `role` y los permisos directos (`permissions`); un cambio que no toca ninguno no se registra.
 
-Para auditar otro modelo, implementa `Audited` (`core/audit.rs`) con sus columnas y llama a `audit::created`, `updated` y `deleted` desde sus listeners, como en `users/listeners.rs`.
+Es la librería `ferrum-audit`. Para auditar otro modelo, declara sus columnas en el `listeners.rs` de su módulo:
 
-`activitylog:clean [--days=365] [--dry-run]` borra lo antiguo, una vez al día.
+```rust
+ferrum_audit::audited!(Order as "Order", only: [status, total]);
+```
+
+| Variable | Por defecto | Qué hace |
+| --- | --- | --- |
+| `AUDIT_ENABLED` | `true` | Apagada no se registra nada |
+| `AUDIT_RETENTION_DAYS` | `365` | Días que conserva `activitylog:clean`, que la agenda lanza a diario |
 
 ## Diferencias con kore
 
@@ -52,4 +59,3 @@ Para auditar otro modelo, implementa `Audited` (`core/audit.rs`) con sus columna
 | Un editor puede cambiar a quien tenga más permisos, salvo al superadministrador | No puede | Evita quedarse con la cuenta de un administrador cambiándole la contraseña |
 | La auditoría cubre `User` y `Role`, y no el rol del usuario | Cubre `User` con su rol | Los roles son un enum: no cambian en marcha |
 | `activity_log` guarda la clase PHP en `subject_type` | El nombre del modelo (`User`) | No hay clases que resolver |
-| `activitylog:clean` lee los días de la configuración | De `--days` | Sólo lo usa el comando |

@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use async_trait::async_trait;
+use ferrum_audit::{Activity, AuditCauser as _, Causer};
 use laravel::container::singleton;
 use laravel::errors::Status;
 use laravel::model::create;
@@ -10,7 +11,7 @@ use serde_json::{Map, Value, json};
 
 use crate::config::settings::{EditableSetting, SettingKind, SettingsCatalog};
 use crate::core::contracts::settings::Settings;
-use crate::models::{Activity, Setting};
+use crate::models::{Setting, User};
 
 /// Todos los ajustes en una sola entrada: el layout los lee en cada petición.
 const CACHE_KEY: &str = "settings";
@@ -60,7 +61,13 @@ impl Settings for DatabaseSettings {
 
         db::transaction(async |_| {
             Setting::query().filter(Setting::key.eq(key)).delete().await?;
-            Activity::record("settings", "settings.reset", changed_by, json!({ "keys": [key] })).await?;
+            Activity::record(
+                "settings",
+                "settings.reset",
+                Some(Causer::new(User::KIND, changed_by)),
+                json!({ "keys": [key] }),
+            )
+            .await?;
 
             invalidate().await
         })
@@ -95,7 +102,13 @@ pub async fn update(values: BTreeMap<String, Value>, changed_by: u64) -> laravel
 
         // Las claves y no los valores: la auditoría la lee más gente que esta pantalla.
         let keys: Vec<_> = accepted.iter().map(|(setting, _)| setting.key).collect();
-        Activity::record("settings", "settings.updated", changed_by, json!({ "keys": keys })).await?;
+        Activity::record(
+            "settings",
+            "settings.updated",
+            Some(Causer::new(User::KIND, changed_by)),
+            json!({ "keys": keys }),
+        )
+        .await?;
 
         invalidate().await
     })

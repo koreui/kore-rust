@@ -1,8 +1,9 @@
 use app::core::access::{Permission, PermissionSet, Role};
 use app::core::account::AccountStatus;
-use app::models::{Activity, User};
+use app::models::User;
 use app::modules::auth::events::AccountActivated;
 use app::modules::users::events::{UserCreated, UserDeleted, UserUpdated};
+use ferrum_audit::Activity;
 use laravel::event;
 use laravel::model::update;
 use laravel::testing::prelude::*;
@@ -469,6 +470,7 @@ async fn the_audit_keeps_what_changed_and_who_did_it(app: Application) -> larave
         json!(created.attribute_changes),
         json!({ "attributes": {
             "name": "Ada Lovelace", "email": "ada@example.com", "account_status": "active", "role": "Usuario",
+            "permissions": [],
         } })
     );
 
@@ -511,21 +513,37 @@ async fn the_audit_keeps_what_changed_and_who_did_it(app: Application) -> larave
 }
 
 #[laravel::test]
-async fn cleaning_the_audit_deletes_only_what_is_old(app: Application) -> laravel::Result<()> {
-    app.travel(-(400 * 24).hours());
-    User::factory().create().await?;
-    app.travel_back();
-    User::factory().create().await?;
+async fn the_audit_keeps_direct_permissions(app: Application) -> laravel::Result<()> {
+    let admin = admin().await?;
+    let user = User::factory().create().await?;
+    let save = async |permissions: &[&str]| {
+        app.put(format!("/users/{}", user.id))
+            .acting_as(&admin)
+            .json(json!({
+                "name": user.name,
+                "email": user.email,
+                "role": "Usuario",
+                "permissions": permissions,
+            }))
+            .await
+            .assert_redirect_to("/users");
+    };
 
-    app.command("activitylog:clean --dry-run").await.assert_successful();
-    assert_eq!(Activity::query().count().await?, 2);
+    // Conceder y retirar...
+    save(&["users.view"]).await;
+    let granted = last_activity().await?;
+    save(&[]).await;
+    let revoked = last_activity().await?;
 
-    app.command("activitylog:clean").await.assert_successful();
-    assert_eq!(Activity::query().count().await?, 1);
-
-    app.command("schedule:list")
-        .await
-        .assert_output_contains("activitylog:clean");
+    assert_eq!(granted.causer_id, Some(admin.id));
+    assert_eq!(
+        json!(granted.attribute_changes),
+        json!({ "attributes": { "permissions": ["users.view"] }, "old": { "permissions": [] } })
+    );
+    assert_eq!(
+        json!(revoked.attribute_changes),
+        json!({ "attributes": { "permissions": [] }, "old": { "permissions": ["users.view"] } })
+    );
 
     Ok(())
 }

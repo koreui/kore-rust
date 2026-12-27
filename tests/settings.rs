@@ -1,7 +1,8 @@
 use app::config::settings::{EditableSetting, SettingKind, SettingsCatalog};
 use app::core::access::{Permission, Role};
 use app::core::contracts::settings::{Organization, Settings};
-use app::models::{Activity, Setting, User};
+use app::models::{Setting, User};
+use ferrum_audit::Activity;
 use laravel::testing::prelude::*;
 use laravel::time::ExactDuration;
 use laravel::validation::InvalidInput;

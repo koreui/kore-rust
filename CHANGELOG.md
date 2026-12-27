@@ -32,6 +32,7 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
     - Un fallo de la cola ya no hace fallar la subida: `files:retry`, cada hora, retoma lo pendiente.
     - Los archivos de una cuenta se borran en la misma transacción que ella.
     - Con el módulo apagado, `files:cleanup` no existe.
+- **Auditoría** usa la librería `ferrum-audit`. Registra también los permisos directos de un usuario, que antes no quedaban.
 - **Inquilinos** usa la librería `ferrum-tenancy`. Fuera de producción, una consulta que alcanza un modelo de inquilino sin filtrar falla con `UnscopedQuery`; se cambia con `TENANCY_GUARD`.
 - **Mx** usa la librería `ferrum-mx`:
     - El importe en letra dice «UN PESO» y «UN MILLÓN DE PESOS», no «UN PESOS» ni «UN MILLÓN PESOS».
@@ -45,5 +46,6 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
 - Un seeder o un test que toque filas de inquilino sin tener uno necesita `ferrum_tenancy::central`.
 - `crate::models::{MxState, MxPostalCode}` están en `ferrum_mx`, y `amount::in_words(&x, "PESOS", "M.N.")` es `ferrum_mx::amount_in_words(&x, &Currency::MXN)`.
 - `crate::core::contracts::files`, `crate::models::Media` y `crate::modules::files::events::FileStored` están en `ferrum_files`. `FileOwner::user(id)` es `user.file_owner()`, y `NewFile { .. }`, `NewFile::from_upload` o `from_bytes`.
+- Para auditar un modelo, `ferrum_audit::audited!` sustituye a `impl Audited` y a los tres listeners. `crate::models::Activity` está en `ferrum_audit`, y `Activity::record` recibe `Option<Causer>`.
 - Tablas y columnas nuevas: `received_webhooks`, `webhook_deliveries.claim`, `media.thumbnails` y `media.missing_at`.
-- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY`, `WEBHOOKS_PROCESS_TIMEOUT`, `FILES_IMAGE_MAX_PIXELS` y `FILES_IMAGE_MAX_MEMORY_MB`.
+- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY`, `WEBHOOKS_PROCESS_TIMEOUT`, `FILES_IMAGE_MAX_PIXELS`, `FILES_IMAGE_MAX_MEMORY_MB`, `AUDIT_ENABLED` y `AUDIT_RETENTION_DAYS`.
