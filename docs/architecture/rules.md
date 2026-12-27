@@ -127,7 +127,7 @@ El monitor y `/health` miran los mismos discos en los que se escribe (`BACKUP_DI
 ### R55 · La dirección de un archivo privado sale de `FileStore`
 > Verifica: `arch:check` (`file_addresses_come_from_the_store`)
 
-Sólo `src/modules/files` firma direcciones.
+Sólo `ferrum-files` firma direcciones: en `src/` no se firma ninguna.
 
 ### R56 · Desde la interfaz un archivo se archiva, no se borra
 > Verifica: tests (`tests/files.rs`) · manual

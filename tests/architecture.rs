@@ -287,13 +287,12 @@ fn lints_are_not_silenced() {
 
 #[test]
 fn file_addresses_come_from_the_store() {
-    let paths = files_with("src", &["rs"])
-        .into_iter()
-        .filter(|path| !shown(path).starts_with("src/modules/files/"));
-
     assert_none(
         "R55: firma direcciones de archivos por su cuenta",
-        matches(paths, r"temporary_url\(|temporary_signed_route\(|storage::url\("),
+        matches(
+            files_with("src", &["rs"]),
+            r"temporary_url\(|temporary_signed_route\(|storage::url\(",
+        ),
     );
 }
 

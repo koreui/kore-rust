@@ -15,7 +15,6 @@ pub mod backup;
 pub mod devices;
 pub mod docs;
 pub mod e2e;
-pub mod files;
 pub mod health;
 pub mod mx;
 pub mod notifications;
@@ -29,7 +28,6 @@ pub mod webhooks;
 pub fn services(app: &mut Registrar, toggles: &Toggles) {
     devices::services(app, toggles);
     e2e::services(app, toggles);
-    files::services(app, toggles);
     notifications::services(app, toggles);
     pdf::services(app, toggles);
 }
@@ -40,7 +38,6 @@ pub fn web_routes(route: &mut Router, toggles: &Toggles) {
     devices::web_routes(route, toggles);
     docs::web_routes(route, toggles);
     e2e::web_routes(route, toggles);
-    files::web_routes(route, toggles);
     health::web_routes(route);
     mx::web_routes(route, toggles);
     notifications::web_routes(route, toggles);
@@ -55,7 +52,6 @@ pub fn api_routes(route: &mut Router, toggles: &Toggles) {
     devices::api_routes(route, toggles);
     docs::api_routes(route, toggles);
     e2e::api_routes(route, toggles);
-    files::api_routes(route, toggles);
     mx::api_routes(route, toggles);
     notifications::api_routes(route, toggles);
     pdf::api_routes(route, toggles);
@@ -88,7 +84,6 @@ pub fn schedule(schedule: &mut Schedule, toggles: &Toggles) {
     devices::schedule(schedule, toggles);
     docs::schedule(schedule, toggles);
     e2e::schedule(schedule, toggles);
-    files::schedule(schedule, toggles);
     health::schedule(schedule);
     notifications::schedule(schedule, toggles);
     pdf::schedule(schedule, toggles);

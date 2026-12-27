@@ -1,3 +1,4 @@
+use ferrum_files::FilesConfig;
 use ferrum_tenancy::Tenancy;
 use laravel::config::Config;
 use laravel::console::{Console, command};
@@ -5,7 +6,6 @@ use laravel::console::{Console, command};
 use crate::config::api::Api;
 use crate::config::backup::Backup;
 use crate::config::features::InstallationFeatures;
-use crate::config::files::Files;
 use crate::config::services::Sentry;
 use crate::config::toggles::Toggles;
 
@@ -66,7 +66,10 @@ fn services(config: &Config) -> Vec<[String; 2]> {
         ],
         [
             "Archivos".into(),
-            when(toggles.files, &format!("disco {}", config.section::<Files>().disk)),
+            when(
+                toggles.files,
+                &format!("disco {}", config.section::<FilesConfig>().disk),
+            ),
         ],
         [
             "Licencia".into(),

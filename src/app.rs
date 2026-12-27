@@ -1,3 +1,4 @@
+use ferrum_files::FilesServiceProvider;
 use ferrum_mx::MxProvider;
 use ferrum_tenancy::TenancyProvider;
 use ferrum_webhooks::WebhooksServiceProvider;
@@ -9,6 +10,7 @@ use laravel::{Application, inertia, model};
 
 use crate::config::api::Api;
 use crate::config::dev::DevTools;
+use crate::config::files::{AVATARS, avatar_thumbnail};
 use crate::config::security::Security;
 use crate::config::toggles::Toggles;
 use crate::config::webhooks::EVENTS;
@@ -41,6 +43,11 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(BackupProvider);
             providers.add(TenancyProvider);
             providers.add(MxProvider);
+            providers.add(
+                FilesServiceProvider::new()
+                    .tenant(ferrum_tenancy::tenant_id)
+                    .thumbnails(AVATARS, [avatar_thumbnail()]),
+            );
             providers.add(WebhooksServiceProvider::new(EVENTS));
         })
         .with_services(|app| {

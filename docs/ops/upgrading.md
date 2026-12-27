@@ -42,6 +42,9 @@ Antes de desplegar la versión que las estrena, deja que los workers vacíen la 
 | Trabajo antiguo | Si se quedó en la cola |
 | --- | --- |
 | `app::modules::webhooks::…` | Nada: `webhooks:dispatch` envía la entrega |
+| `app::modules::files::…` | Con `FILES_ENABLED`, nada: `files:retry` retoma el archivo |
+
+Después de desplegar, con `FILES_ENABLED`, ejecuta `files:thumbnails` para generar las miniaturas de los avatares que ya había. Hasta entonces se muestra el original.
 
 ## De vuelta a Ferrum
 

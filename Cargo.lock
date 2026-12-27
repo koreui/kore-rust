@@ -1860,11 +1860,11 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
+ "ferrum-files",
  "ferrum-mx",
  "ferrum-tenancy",
  "ferrum-webhooks",
  "hmac",
- "image",
  "laravel-rust",
  "mimalloc",
  "p256",
@@ -1887,6 +1887,22 @@ dependencies = [
  "utoipa",
  "webauthn-rs",
  "zip",
+]
+
+[[package]]
+name = "ferrum-files"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "image",
+ "laravel-rust",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.24",
+ "tokio",
+ "tokio-util",
+ "tracing",
 ]
 
 [[package]]

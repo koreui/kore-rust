@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 
+use ferrum_files::FileOwner;
 use laravel::auth::social::Provider;
 use laravel::auth::{Access, Authenticatable, MustVerifyEmail, RememberToken, TwoFactorCredentials, policy};
 use laravel::crypt::Encrypted;
@@ -42,6 +43,13 @@ pub struct User {
 }
 
 impl User {
+    /// Con qué nombre guarda `ferrum-files` a quién pertenece un archivo.
+    pub const FILE_OWNER: &str = "user";
+
+    pub const fn file_owner(&self) -> FileOwner {
+        FileOwner::new(Self::FILE_OWNER, self.id)
+    }
+
     pub fn effective_permissions(&self) -> BTreeSet<Permission> {
         self.role
             .permissions()

@@ -1,12 +1,13 @@
 use std::collections::BTreeMap;
 
+use ferrum_files::{FileSlot, FileStore, LinkedFile, NewFile};
 use laravel::http::UploadedFile;
 use laravel::prelude::*;
 use laravel::{inertia, lang};
 use serde::Serialize;
 
+use crate::config::files::{AVATAR_THUMBNAIL, AVATARS};
 use crate::config::toggles::toggles;
-use crate::core::contracts::files::{FileOwner, FileSlot, FileStore, NewFile};
 use crate::models::{User, UserPolicy};
 
 #[laravel::input]
@@ -35,13 +36,9 @@ pub async fn store(
     files: Inject<dyn FileStore>,
     Valid(input): Valid<UpdateAvatar>,
 ) -> laravel::Result<Redirect> {
-    let file = NewFile {
-        name: input.file.client_name().to_owned(),
-        mime_type: input.file.content_type().map(str::to_owned),
-        contents: input.file.bytes().await?,
-    };
-
-    files.store(&FileOwner::user(user.id), file, &slot(), actor.id).await?;
+    files
+        .store(&user.file_owner(), NewFile::from_upload(&input.file), &slot(), actor.id)
+        .await?;
 
     inertia::flash("toast", lang::get!("Archivo guardado."))?;
 
@@ -56,7 +53,7 @@ pub async fn destroy(
 ) -> laravel::Result<Redirect> {
     actor.authorize(UserPolicy::update, &user).await?;
 
-    if let Some(current) = files.current(&FileOwner::user(user.id), &slot()).await? {
+    if let Some(current) = files.current(&user.file_owner(), &slot()).await? {
         files.archive(current.id).await?;
     }
 
@@ -71,14 +68,14 @@ pub async fn current(user: &User) -> laravel::Result<Option<CurrentAvatar>> {
     };
 
     let avatar = files
-        .current_for(FileOwner::USER, &[user.id], &slot())
+        .current_for(User::FILE_OWNER, &[user.id], &slot())
         .await?
         .remove(&user.id);
 
     Ok(avatar.map(|avatar| CurrentAvatar {
-        url: avatar.file.is_image().then_some(avatar.url),
-        name: avatar.file.name,
+        name: avatar.file.name.clone(),
         size: avatar.file.size,
+        url: image_url(avatar),
     }))
 }
 
@@ -89,13 +86,20 @@ pub async fn urls(users: &[User]) -> laravel::Result<BTreeMap<u64, String>> {
     };
 
     let ids: Vec<u64> = users.iter().map(|user| user.id).collect();
-    let avatars = files.current_for(FileOwner::USER, &ids, &slot()).await?;
+    let avatars = files.current_for(User::FILE_OWNER, &ids, &slot()).await?;
 
     Ok(avatars
         .into_iter()
-        .filter(|(_, avatar)| avatar.file.is_image())
-        .map(|(id, avatar)| (id, avatar.url))
+        .filter_map(|(id, avatar)| Some((id, image_url(avatar)?)))
         .collect())
+}
+
+/// La miniatura, o el original si no puede tenerla: un WebP, por ejemplo.
+fn image_url(mut avatar: LinkedFile) -> Option<String> {
+    avatar
+        .file
+        .is_image()
+        .then(|| avatar.thumbnails.remove(AVATAR_THUMBNAIL).unwrap_or(avatar.url))
 }
 
 async fn file_store() -> laravel::Result<Option<Inject<dyn FileStore>>> {
@@ -107,5 +111,5 @@ async fn file_store() -> laravel::Result<Option<Inject<dyn FileStore>>> {
 }
 
 fn slot() -> FileSlot {
-    FileSlot::new("avatar")
+    FileSlot::new(AVATARS)
 }

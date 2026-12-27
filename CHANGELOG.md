@@ -25,6 +25,13 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
     - `webhooks:dispatch` atiende varios destinos a la vez.
     - `WEBHOOKS_TIMEOUT` fuera de 1 a 240 segundos impide arrancar.
     - Con el módulo encendido, el token de la API y su aviso se guardan juntos: si el aviso falla, no se emite el token.
+- **Archivos** usa la librería `ferrum-files`:
+    - El listado de usuarios y la ficha muestran una miniatura del avatar.
+    - Una URL firmada dura entre 30 y 45 minutos y se repite durante un rato, para que el navegador guarde la imagen.
+    - `FILES_THROTTLE` pasa de 60 a 600 por defecto.
+    - Un fallo de la cola ya no hace fallar la subida: `files:retry`, cada hora, retoma lo pendiente.
+    - Los archivos de una cuenta se borran en la misma transacción que ella.
+    - Con el módulo apagado, `files:cleanup` no existe.
 - **Inquilinos** usa la librería `ferrum-tenancy`. Fuera de producción, una consulta que alcanza un modelo de inquilino sin filtrar falla con `UnscopedQuery`; se cambia con `TENANCY_GUARD`.
 - **Mx** usa la librería `ferrum-mx`:
     - El importe en letra dice «UN PESO» y «UN MILLÓN DE PESOS», no «UN PESOS» ni «UN MILLÓN PESOS».
@@ -37,5 +44,6 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
 - Las rutas de inquilino van en `tenant_routes`, en `src/routes/web.rs`.
 - Un seeder o un test que toque filas de inquilino sin tener uno necesita `ferrum_tenancy::central`.
 - `crate::models::{MxState, MxPostalCode}` están en `ferrum_mx`, y `amount::in_words(&x, "PESOS", "M.N.")` es `ferrum_mx::amount_in_words(&x, &Currency::MXN)`.
-- Tablas y columnas nuevas: `received_webhooks` y `webhook_deliveries.claim`.
-- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY` y `WEBHOOKS_PROCESS_TIMEOUT`.
+- `crate::core::contracts::files`, `crate::models::Media` y `crate::modules::files::events::FileStored` están en `ferrum_files`. `FileOwner::user(id)` es `user.file_owner()`, y `NewFile { .. }`, `NewFile::from_upload` o `from_bytes`.
+- Tablas y columnas nuevas: `received_webhooks`, `webhook_deliveries.claim`, `media.thumbnails` y `media.missing_at`.
+- Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY`, `WEBHOOKS_PROCESS_TIMEOUT`, `FILES_IMAGE_MAX_PIXELS` y `FILES_IMAGE_MAX_MEMORY_MB`.
