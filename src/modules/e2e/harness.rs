@@ -3,6 +3,7 @@ use laravel::cache;
 use laravel::hash::Password;
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::process::Process;
 use laravel::str;
 use serde_json::{Value, json};
 
@@ -15,6 +16,10 @@ use crate::models::{Notification, User};
 
 /// La misma contraseña que siembran los seeders: la cuenta sirve también para entrar por la interfaz.
 const DEFAULT_PASSWORD: &str = "password";
+
+/// Los únicos comandos que se pueden lanzar. La ruta no pide contraseña: con cualquiera, sería una
+/// terminal remota.
+const ALLOWED_COMMANDS: [&str; 2] = ["cache:clear", "webhooks:dispatch"];
 
 #[laravel::input]
 #[validate(anyone)]
@@ -47,6 +52,14 @@ pub struct Notice {
     body: Option<String>,
     category: Option<NotificationCategory>,
     url: Option<String>,
+}
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct CommandLine {
+    command: String,
+    #[serde(default)]
+    arguments: Vec<String>,
 }
 
 #[laravel::query]
@@ -173,6 +186,30 @@ pub async fn clear_throttle() -> laravel::Result<Json<Value>> {
     cache::flush().await?;
 
     Ok(Json(json!({ "ok": true })))
+}
+
+/// Corre un comando como lo haría la agenda: el mismo binario, en otro proceso y con este entorno.
+pub async fn run_command(Valid(input): Valid<CommandLine>) -> laravel::Result<Response> {
+    if !ALLOWED_COMMANDS.contains(&input.command.as_str()) {
+        return Ok(Json(json!({
+            "error": format!("«{}» no está en la lista de comandos del harness.", input.command),
+            "allowed": ALLOWED_COMMANDS,
+        }))
+        .with_status(422)
+        .into_response());
+    }
+
+    let program = std::env::current_exe()?.to_string_lossy().into_owned();
+    let line = [program, "--no-interaction".to_owned(), input.command]
+        .into_iter()
+        .chain(input.arguments);
+    let result = Process::new(line).run().await?;
+
+    Ok(Json(json!({
+        "exit_code": result.exit_code(),
+        "output": format!("{}{}", result.output(), result.error_output()),
+    }))
+    .into_response())
 }
 
 async fn find(email: &str) -> laravel::Result<Option<User>> {

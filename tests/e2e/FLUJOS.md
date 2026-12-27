@@ -75,4 +75,4 @@ Lo marcado con «—» no tiene E2E; se dice dónde se prueba, si es en otro sit
 | Qué responde cada pantalla a cada perfil | `access/rbac` |
 | Cada pantalla permitida carga con su título y sin textos a medio traducir | `access/smoke` |
 | Ninguna pantalla lanza errores de JavaScript ni 5xx | `fixtures/error-guard.ts`, en todos |
-| El harness apunta a una base de pruebas | `harness/harness` |
+| El harness apunta a una base de pruebas, prepara cuentas y corre comandos | `harness/harness` |

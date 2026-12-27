@@ -27,4 +27,12 @@ test.describe('Harness', () => {
         expect(await harness.deleteUser(email)).toEqual({ deleted: 1 });
         await expect(harness.loginAs(email)).rejects.toThrow('404');
     });
+
+    test('corre un comando de la aplicación y devuelve su resultado', async ({ harness }) => {
+        expect(await harness.command('webhooks:dispatch', ['--help'])).toMatchObject({
+            exit_code: 0,
+            output: expect.stringContaining('webhooks:dispatch'),
+        });
+        expect(await harness.command('webhooks:dispatch')).toMatchObject({ exit_code: 0 });
+    });
 });

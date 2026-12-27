@@ -36,6 +36,7 @@ Si falta una, `src/config/e2e.rs` apaga el toggle al arrancar, las rutas no se r
 | `GET /__e2e__/mail/last?to=` | Último correo, con su código (`otp`) y sus enlaces (`links`) |
 | `DELETE /__e2e__/mail` | Vacía el buzón |
 | `POST /__e2e__/throttle/clear` | Vacía la caché, donde viven los límites de peticiones |
+| `POST /__e2e__/command` | Corre `command`, con `arguments`, y devuelve `exit_code` y `output`. Sólo `cache:clear` y `webhooks:dispatch`: la lista es una constante de `harness.rs` |
 
 No llevan CSRF: las llama Node, no una página.
 
@@ -85,5 +86,6 @@ Qué está cubierto y qué no: [`FLUJOS.md`](../../tests/e2e/FLUJOS.md).
 - PostgreSQL en vez de SQLite, y un servidor compilado en vez de `artisan serve`.
 - El correo se lee de un buzón con un mensaje por línea, no analizando el log.
 - `throttle/clear` vacía la caché entera, sin elegir claves.
+- `command` es la ruta `artisan` de kore-laravel. Lanza el binario en otro proceso, porque el framework no deja llamar a un comando desde una petición.
 - No hay proyecto `setup` ni sesiones guardadas en disco: abrir sesión es una petición. Compartir sesión entre tests paralelos mezclaría los avisos flash.
 - El PDF del manual lo imprime Chromium, no Gotenberg.

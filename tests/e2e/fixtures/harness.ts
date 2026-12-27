@@ -93,6 +93,13 @@ export class Harness {
         await this.read(await this.api.post('/__e2e__/throttle/clear'));
     }
 
+    /** Corre un comando de la aplicación en otro proceso, como haría la agenda. */
+    async command(command: 'cache:clear' | 'webhooks:dispatch', args: string[] = []) {
+        const response = await this.api.post('/__e2e__/command', { data: { command, arguments: args } });
+
+        return this.read<{ exit_code: number | null; output: string }>(response);
+    }
+
     private async read<T>(response: APIResponse): Promise<T> {
         if (!response.ok()) {
             throw new Error(`El harness respondió ${response.status()} en ${response.url()}: ${await response.text()}`);
