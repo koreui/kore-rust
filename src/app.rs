@@ -1,0 +1,122 @@
+use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::Throttle;
+use laravel::time::ToSpan;
+use laravel::validation::PasswordRule;
+use laravel::{Application, inertia, model};
+
+use crate::config::api::Api;
+use crate::config::dev::DevTools;
+use crate::config::security::Security;
+use crate::config::toggles::Toggles;
+use crate::core::inertia::HandleInertiaRequests;
+use crate::core::production::ProductionGuard;
+use crate::core::security::browser_policies;
+use crate::core::sentry::{SentryProvider, remember_request};
+use crate::core::{api, audit, errors};
+use crate::models::User;
+use crate::modules::auth::{require_active_account, require_active_api_account};
+use crate::modules::backup::BackupProvider;
+use crate::modules::tenancy::TenancyProvider;
+use crate::modules::webhooks::WebhooksProvider;
+use crate::{config, modules, routes};
+
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_config(|config, env| {
+            DevTools::register(config);
+            config::catalogs(config, env);
+        })
+        .with_migrations(migrations())
+        .with_schema(laravel::db::schema!("database/schema"))
+        .with_providers(|providers| {
+            providers.add(ProductionGuard);
+            providers.add(SentryProvider);
+            providers.add(BackupProvider);
+            providers.add(TenancyProvider);
+            providers.add(WebhooksProvider);
+        })
+        .with_services(|app| {
+            app.instance(PasswordRule::min(10).letters().numbers());
+
+            let toggles = app.config().section::<Toggles>().clone();
+            modules::services(app, &toggles);
+        })
+        .with_auth(|auth, _| {
+            auth.session::<model::Users<User>>().remember_for(30.days());
+            auth.tokens().prefix("ferrum_");
+        })
+        .with_routing(|routing, config| {
+            let web = config.section::<Toggles>().clone();
+            let api = web.clone();
+            let api_config = config.section::<Api>().clone();
+
+            routing
+                .web(move |route| {
+                    routes::api_docs::routes(route, &web, &api_config);
+                    routes::web::routes(route, &web);
+                })
+                .api(move |route| routes::api::routes(route, &api))
+                .health("/up");
+        })
+        .with_commands(|commands, config| modules::commands(commands, config.section::<Toggles>()))
+        .with_middleware(|middleware, config| {
+            let rate_limit = config.section::<Api>().rate_limit;
+            let proxies: Vec<&str> = config
+                .section::<Security>()
+                .trusted_proxies
+                .iter()
+                .map(|proxy| proxy.trim())
+                .filter(|proxy| !proxy.is_empty())
+                .collect();
+
+            if !proxies.is_empty() {
+                middleware.trust_proxies(proxies);
+                middleware.trust_forwarded_headers(["X-Forwarded-For", "X-Forwarded-Proto"]);
+            }
+
+            if config.section::<Toggles>().api {
+                middleware.stateful_api();
+            }
+            let invitations = config.section::<Toggles>().invitations;
+
+            // La suite da a cada test su propia IP para que no compartan los límites de peticiones...
+            if config.section::<Toggles>().e2e_harness {
+                middleware.trust_proxies(["127.0.0.1", "::1"]);
+                middleware.trust_forwarded_headers(["X-Forwarded-For"]);
+            }
+
+            middleware
+                .append(browser_policies)
+                .web(|web| {
+                    web.prepend(remember_request);
+                    web.append(inertia::middleware(HandleInertiaRequests));
+
+                    if invitations {
+                        web.append(require_active_account);
+                    }
+
+                    web.append(audit::remember_causer);
+                })
+                .api(|group| {
+                    group.prepend(api::audit_log);
+                    group.prepend(remember_request);
+                    group.append(Throttle::per_minute(rate_limit).bucket("api"));
+
+                    if invitations {
+                        group.append(require_active_api_account);
+                    }
+
+                    group.append(audit::remember_causer);
+                });
+        })
+        .with_errors(|errors, _| {
+            errors.render(errors::expired_session);
+            errors.respond(errors::api_envelope);
+        })
+}
+
+pub fn create() -> Application {
+    configure().create()
+}

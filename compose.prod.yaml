@@ -1,0 +1,164 @@
+# Producción en un servidor: docs/ops/deployment.md. Lee POSTGRES_PASSWORD y REDIS_PASSWORD de .env.
+name: ferrum-prod
+
+x-logging: &logging
+    driver: json-file
+    options:
+        max-size: 10m
+        max-file: '5'
+
+x-app: &app
+    image: ferrum:${FERRUM_VERSION:-latest}
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    env_file: .env
+    # Estas direcciones son las de esta red, sea cual sea el resto del .env.
+    environment: &environment
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        DB_CONNECTION: postgres
+        DATABASE_URL: postgres://ferrum:${POSTGRES_PASSWORD:?Falta en .env}@postgres:5432/ferrum
+        REDIS_URL: redis://:${REDIS_PASSWORD:?Falta en .env}@redis:6379
+        CACHE_STORE: redis
+        SESSION_DRIVER: redis
+        QUEUE_CONNECTION: redis
+        LOG_CHANNEL: stderr
+        LOG_FORMAT: json
+        SERVER_HOST: 0.0.0.0
+        SERVER_PORT: '8000'
+    volumes:
+        - storage:/app/storage/app
+    security_opt:
+        - no-new-privileges:true
+    cap_drop: [ALL]
+
+services:
+    migrate:
+        <<: *app
+        build: .
+        command: [migrate, --force]
+        restart: 'no'
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+
+    app:
+        <<: *app
+        environment:
+            <<: *environment
+            # El puerto sólo se publica en 127.0.0.1, así que quien llama es siempre el proxy.
+            TRUSTED_PROXIES: '*'
+        # Más que SERVER_SHUTDOWN_TIMEOUT (20 s): deja terminar las peticiones en curso.
+        stop_grace_period: 30s
+        ports:
+            - '127.0.0.1:${APP_PORT:-8000}:8000'
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+        healthcheck:
+            test: [CMD, curl, --fail, --silent, --output, /dev/null, 'http://127.0.0.1:8000/up']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 20s
+        deploy:
+            resources:
+                limits:
+                    memory: 512M
+
+    worker:
+        <<: *app
+        command: [queue:work]
+        # Más del doble de lo que tarda el trabajo más largo.
+        stop_grace_period: 3m
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+        deploy:
+            resources:
+                limits:
+                    memory: 512M
+
+    # Hace también las copias de seguridad.
+    scheduler:
+        <<: *app
+        command: [schedule:work]
+        stop_grace_period: 1m
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+        deploy:
+            resources:
+                limits:
+                    memory: 512M
+
+    postgres:
+        image: postgres:17-alpine
+        restart: unless-stopped
+        logging: *logging
+        shm_size: 128m
+        environment:
+            POSTGRES_USER: ferrum
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta en .env}
+            POSTGRES_DB: ferrum
+        volumes:
+            - postgres:/var/lib/postgresql/data
+        healthcheck:
+            # Por TCP: durante la inicialización, el servidor temporal sólo escucha en el socket.
+            test: [CMD, pg_isready, -h, 127.0.0.1, -U, ferrum]
+            interval: 5s
+            timeout: 3s
+            retries: 20
+        deploy:
+            resources:
+                limits:
+                    memory: 1G
+
+    redis:
+        image: redis:8-alpine
+        restart: unless-stopped
+        logging: *logging
+        environment:
+            REDISCLI_AUTH: ${REDIS_PASSWORD:?Falta en .env}
+        # volatile-lru: al llenarse sólo descarta lo que caduca (caché y sesiones), nunca la cola.
+        command: >-
+            redis-server --requirepass ${REDIS_PASSWORD:?Falta en .env}
+            --maxmemory 256mb --maxmemory-policy volatile-lru --appendonly yes
+        volumes:
+            - redis:/data
+        healthcheck:
+            test: [CMD-SHELL, redis-cli ping | grep -q PONG]
+            interval: 5s
+            timeout: 3s
+            retries: 20
+        deploy:
+            resources:
+                limits:
+                    memory: 384M
+
+    # Con PDF_ENABLED=true y GOTENBERG_URL=http://gotenberg:3000. Sin puerto publicado: convierte
+    # cualquier HTML que le manden.
+    gotenberg:
+        image: gotenberg/gotenberg:8
+        profiles: [pdf]
+        restart: unless-stopped
+        logging: *logging
+        command: [gotenberg, --api-timeout=60s]
+        healthcheck:
+            test: [CMD, curl, --fail, --silent, --output, /dev/null, 'http://127.0.0.1:3000/health']
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 20s
+        deploy:
+            resources:
+                limits:
+                    memory: 1G
+
+volumes:
+    postgres:
+    redis:
+    storage:

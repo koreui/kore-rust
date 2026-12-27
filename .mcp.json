@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "ferrum": {
+            "command": "cargo",
+            "args": ["run", "--quiet", "--", "mcp"]
+        }
+    }
+}

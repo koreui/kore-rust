@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+{# Tema base de los documentos. Todo va en línea porque Gotenberg no alcanza los assets. #}
+{% set margins = page.margins %}
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <style>
+        {% raw %}
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 11px;
+            line-height: 1.45;
+            color: #1f2937;
+            background: #fff;
+        }
+
+        /* `fixed` repite el pie y la marca de agua en todas las hojas. */
+        .pie {
+            position: fixed; bottom: 8mm; left: 0; right: 0;
+            text-align: center; font-size: 8.5px; color: #4b5563; line-height: 1.35;
+        }
+        .pie__linea { display: block; }
+
+        /* Anclada a su propio centro: rotar un bloque de ancho completo lo recorta. */
+        .marca-agua {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-38deg);
+            transform-origin: center center;
+            white-space: nowrap;
+            font-size: 56px; font-weight: 800; letter-spacing: .1em;
+            color: rgba(17, 24, 39, .08);
+            /* Encima del contenido: una tabla con relleno taparía la marca. */
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .documento, .encabezado { position: relative; z-index: 1; }
+
+        .encabezado {
+            display: flex; align-items: center; gap: 14px;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 10px; margin-bottom: 14px;
+        }
+        .encabezado__logo { max-width: 46mm; max-height: 20mm; object-fit: contain; }
+        .encabezado__titulo { flex: 1; min-width: 0; }
+        .encabezado__titulo h1 { margin: 0; font-size: 18px; color: #111827; }
+        .encabezado__titulo p { margin: 3px 0 0; font-size: 9px; color: #6b7280; }
+        .encabezado__secundario { margin-left: auto; }
+
+        /* Un título nunca queda solo al pie de la hoja. */
+        .seccion { margin: 0 0 14px; }
+        .seccion__titulo {
+            background: #111827; color: #fff;
+            font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+            text-transform: uppercase; text-align: center;
+            padding: 4px 8px; margin: 0 0 8px;
+            break-after: avoid; break-inside: avoid;
+        }
+
+        .campos { display: block; }
+        .campo {
+            display: grid; grid-template-columns: 32% 1fr;
+            border: 1px solid #9ca3af;
+            margin-top: -1px;          /* dos filas contiguas comparten la línea */
+            break-inside: avoid;
+        }
+        .campo__etiqueta {
+            display: flex; align-items: center;
+            background: #eef0f2; color: #111827;
+            font-size: 9.5px; font-weight: 700;
+            padding: 3px 6px; border-right: 1px solid #9ca3af;
+        }
+        .campo__valor { padding: 3px 6px; }
+
+        /* El encabezado se repite en cada hoja en la que continúa la tabla. */
+        .tabla { width: 100%; border-collapse: collapse; font-size: 10px; }
+        .tabla thead { display: table-header-group; }
+        .tabla th, .tabla td { border: 1px solid #9ca3af; padding: 4px 6px; }
+        .tabla th { background: #eef0f2; font-weight: 700; text-align: left; }
+        .tabla tbody tr { break-inside: avoid; }
+        .tabla td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .nota { font-size: 9.5px; color: #6b7280; margin: 8px 0 0; }
+
+        .salto-antes { break-before: page; }
+        .salto-despues { break-after: page; }
+        {% endraw %}
+
+        /* El código y la numeración van en las cajas de margen, fuera del contenido. */
+        @page {
+            size: {{ page.width }}mm {{ page.height }}mm;
+            margin: {{ margins[0] }}mm {{ margins[1] }}mm {{ margins[2] }}mm {{ margins[3] }}mm;
+
+            @bottom-center {
+                content: counter(page) " / " counter(pages);
+                font-size: 8px;
+                color: #9ca3af;
+            }
+            {% if brand.document_code %}
+            @top-right {
+                content: "{{ brand.document_code|safe }}";
+                font-size: 8px;
+                font-weight: 700;
+                color: #374151;
+            }
+            {% endif %}
+        }
+
+        {% if paged %}
+        /* Sólo en el navegador: el papel simulado de la vista previa. */
+        body { background: #525659; padding: 16px 0; }
+        .hoja {
+            position: relative;
+            background: #fff;
+            width: {{ page.width }}mm; min-height: {{ page.height }}mm;
+            margin: 0 auto;
+            padding: {{ margins[0] }}mm {{ margins[1] }}mm {{ margins[2] }}mm {{ margins[3] }}mm;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 10px 28px rgba(0, 0, 0, .4);
+        }
+        .pie, .marca-agua { position: absolute; }
+        {% endif %}
+    </style>
+</head>
+<body>
+{% if paged %}<div class="hoja">{% endif %}
+
+    {% if brand.watermark %}
+        <div class="marca-agua" aria-hidden="true">{{ brand.watermark }}</div>
+    {% endif %}
+
+    {% if brand.footer_lines %}
+        <footer class="pie">
+            {% for line in brand.footer_lines %}
+                <span class="pie__linea">{{ line }}</span>
+            {% endfor %}
+        </footer>
+    {% endif %}
+
+    <header class="encabezado">
+        {% if brand.logo %}
+            <img class="encabezado__logo" src="{{ brand.logo }}" alt="">
+        {% endif %}
+        <div class="encabezado__titulo">
+            <h1>{{ title }}</h1>
+            <p>{% block subtitle %}{% endblock %}</p>
+        </div>
+        {% if brand.secondary_logo %}
+            <img class="encabezado__logo encabezado__secundario" src="{{ brand.secondary_logo }}" alt="">
+        {% endif %}
+    </header>
+
+    <main class="documento">
+        {% block document %}{% endblock %}
+    </main>
+
+{% if paged %}</div>{% endif %}
+</body>
+</html>

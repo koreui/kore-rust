@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+cargo clippy --all-targets -- -D warnings
+cargo test --quiet
+# En macOS, `npm install` puede dejar el lockfile sin paquetes de Linux: CI y la imagen fallarían.
+npm ci --dry-run >/dev/null
+npm run --silent types:check

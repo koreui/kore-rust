@@ -1,0 +1,6 @@
+# El equivalente de .mcp.json para Codex: si cambias uno, cambia el otro.
+[mcp_servers.ferrum]
+command = "cargo"
+args = ["run", "--quiet", "--", "mcp"]
+# La primera compilación tarda.
+startup_timeout_sec = 300

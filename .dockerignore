@@ -1,0 +1,13 @@
+.git
+.env*
+.cargo/config.local.toml
+node_modules
+target
+public/build
+public/hot
+storage/logs/*
+storage/app/**
+!storage/app/**/.gitignore
+restore
+antes-de-restaurar.sql
+copia.zip

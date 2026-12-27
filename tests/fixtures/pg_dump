@@ -1,0 +1,4 @@
+#!/bin/sh
+# Un pg_dump de mentira: escribe lo que recibe.
+echo "args: $@"
+echo "password: $PGPASSWORD"

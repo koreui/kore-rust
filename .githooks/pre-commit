@@ -1,0 +1,13 @@
+#!/bin/sh
+# Sólo formato y lint rápido de lo que entra en el commit. Lo lento está en pre-push.
+set -e
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if echo "$staged" | grep -q '\.rs$'; then
+    cargo fmt --check
+fi
+
+if echo "$staged" | grep -qE '\.(tsx?|css|json|ya?ml)$'; then
+    npm run --silent check
+fi

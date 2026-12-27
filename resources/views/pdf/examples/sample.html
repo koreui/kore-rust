@@ -1,0 +1,55 @@
+{% extends "pdf.base" %}
+
+{% block subtitle %}{{ __("Hoja de ejemplo del tema base de PDF") }}{% endblock %}
+
+{% block document %}
+
+    <section class="seccion">
+        <h2 class="seccion__titulo">{{ __("Datos del documento") }}</h2>
+
+        <div class="campos">
+            {% for label, value in fields %}
+                <div class="campo">
+                    <div class="campo__etiqueta">{{ label }}</div>
+                    <div class="campo__valor">{{ value }}</div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <p class="nota">{{ __("Las etiquetas y los valores llegan como arrays planos: la hoja no consulta la base de datos.") }}</p>
+    </section>
+
+    <section class="seccion">
+        <h2 class="seccion__titulo">{{ __("Conceptos") }}</h2>
+
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>{{ __("Concepto") }}</th>
+                    <th>{{ __("Cantidad") }}</th>
+                    <th>{{ __("Importe") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.concept }}</td>
+                        <td class="num">{{ row.quantity }}</td>
+                        <td class="num">{{ row.amount }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p class="nota">{{ __("Una tabla que no cabe en la hoja se parte repitiendo su encabezado.") }}</p>
+    </section>
+
+    <section class="seccion salto-antes">
+        <h2 class="seccion__titulo">{{ __("Segunda hoja") }}</h2>
+
+        <p>{{ __("Esta sección abre en una hoja nueva porque lleva la clase salto-antes. El pie, la marca de agua, el código del documento y la numeración se repiten aquí sin escribir nada más: son el cromo del tema.") }}</p>
+
+        <p class="nota">{{ __("En la vista previa del navegador la paginación es aproximada; el corte definitivo lo decide Chromium al convertir.") }}</p>
+    </section>
+
+{% endblock %}
