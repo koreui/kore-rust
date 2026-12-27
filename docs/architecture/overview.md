@@ -18,6 +18,7 @@ Lo que vale para cualquier aplicación de Laravel Rust, aunque no sea Ferrum, es
 
 | Crate | Qué trae | Qué queda en Ferrum |
 | --- | --- | --- |
+| `ferrum-mx` | Códigos postales de SEPOMEX e importe en letra | Las rutas y el campo de código postal ([Mx](../modules/mx.md)) |
 | `ferrum-tenancy` | Inquilinos por dominio y aislamiento de sus filas | La portada de cada lado ([Tenancy](../modules/tenancy.md)) |
 | `ferrum-webhooks` | Envío, firma, reintentos y recepción | El catálogo de eventos, la pantalla y su policy ([Webhooks](../modules/webhooks.md)) |
 

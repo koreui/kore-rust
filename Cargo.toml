@@ -13,12 +13,12 @@ name = "app"
 [dependencies]
 async-trait = "0.1"
 base64 = "0.23.1"
+ferrum-mx = { path = "../ferrum-libs/crates/ferrum-mx" }
 ferrum-tenancy = { path = "../ferrum-libs/crates/ferrum-tenancy" }
 ferrum-webhooks = { path = "../ferrum-libs/crates/ferrum-webhooks" }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
 laravel-rust = { version = "0.7", features = ["database-postgres", "opentelemetry", "redis", "s3", "sqs"] }
 hmac = "0.13"
-csv = "1"
 mimalloc = "0.1"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 serde = { version = "1", features = ["derive"] }

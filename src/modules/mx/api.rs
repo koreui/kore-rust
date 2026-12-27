@@ -1,12 +1,11 @@
+use ferrum_mx::{Currency, is_well_formed, lookup};
 use laravel::lang;
 use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
 use utoipa::{OpenApi, ToSchema};
 
-use super::amount;
 use super::input::AmountQuery;
-use super::postal_codes::{self, PostalCode};
 use crate::core::api::Data;
 use crate::core::errors::ApiError;
 
@@ -21,6 +20,53 @@ pub struct AmountInWords {
     words: String,
 }
 
+// `ferrum_mx::PostalCode` con su esquema OpenAPI, que la librería no conoce. La conversión nombra
+// todos los campos: si la librería cambia uno, no compila.
+#[derive(Serialize, ToSchema)]
+pub struct PostalCode {
+    postal_code: String,
+    state: State,
+    municipality: String,
+    city: Option<String>,
+    settlements: Vec<Settlement>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct State {
+    code: String,
+    name: String,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct Settlement {
+    name: String,
+    #[serde(rename = "type")]
+    kind: String,
+}
+
+impl From<ferrum_mx::PostalCode> for PostalCode {
+    fn from(found: ferrum_mx::PostalCode) -> Self {
+        let ferrum_mx::PostalCode {
+            postal_code,
+            state: ferrum_mx::State { code, name },
+            municipality,
+            city,
+            settlements,
+        } = found;
+
+        Self {
+            postal_code,
+            state: State { code, name },
+            municipality,
+            city,
+            settlements: settlements
+                .into_iter()
+                .map(|ferrum_mx::Settlement { name, kind }| Settlement { name, kind })
+                .collect(),
+        }
+    }
+}
+
 #[utoipa::path(get, path = "/mx/amount-in-words", tag = "México", security(()), params(AmountQuery),
     responses((status = 200, description = "El importe en letra", body = Data<AmountInWords>), (status = 422, description = "Importe no válido", body = ApiError)))]
 pub async fn amount_in_words(Query(query): Query<AmountQuery>) -> laravel::Result<Json<Data<AmountInWords>>> {
@@ -28,20 +74,20 @@ pub async fn amount_in_words(Query(query): Query<AmountQuery>) -> laravel::Resul
 
     Ok(Json(Data::new(AmountInWords {
         amount: amount.round(2).to_f64().unwrap_or_default(),
-        words: amount::in_words(&amount, "PESOS", "M.N.")?,
+        words: ferrum_mx::amount_in_words(&amount, &Currency::MXN)?,
     })))
 }
 
 #[utoipa::path(get, path = "/mx/postal-codes/{postalCode}", tag = "México", security(()), params(("postalCode" = String, Path, description = "Cinco dígitos")),
     responses((status = 200, description = "Estado, municipio y colonias", body = Data<PostalCode>), (status = 422, description = "No son cinco dígitos", body = ApiError)))]
 pub async fn postal_code(Params(code): Params<String>) -> laravel::Result<Json<Data<PostalCode>>> {
-    if !postal_codes::is_well_formed(&code) {
+    if !is_well_formed(&code) {
         return Err(InvalidInput::new()
             .with("postalCode", lang::get!("El código postal son cinco dígitos."))
             .into());
     }
 
-    let found = postal_codes::lookup(&code).await?.or_abort(404)?;
+    let found = lookup(&code).await?.or_abort(404)?;
 
-    Ok(Json(Data::new(found)))
+    Ok(Json(Data::new(found.into())))
 }

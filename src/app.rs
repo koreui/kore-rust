@@ -1,3 +1,4 @@
+use ferrum_mx::MxProvider;
 use ferrum_tenancy::TenancyProvider;
 use ferrum_webhooks::WebhooksServiceProvider;
 use laravel::foundation::ApplicationBuilder;
@@ -31,11 +32,15 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .with_seeders(|seeders, _| {
+            seeders.discover("ferrum_mx");
+        })
         .with_providers(|providers| {
             providers.add(ProductionGuard);
             providers.add(SentryProvider);
             providers.add(BackupProvider);
             providers.add(TenancyProvider);
+            providers.add(MxProvider);
             providers.add(WebhooksServiceProvider::new(EVENTS));
         })
         .with_services(|app| {
@@ -60,7 +65,6 @@ pub fn configure() -> ApplicationBuilder {
                 .api(move |route| routes::api::routes(route, &api))
                 .health("/up");
         })
-        .with_commands(|commands, config| modules::commands(commands, config.section::<Toggles>()))
         .with_middleware(|middleware, config| {
             let rate_limit = config.section::<Api>().rate_limit;
             let proxies: Vec<&str> = config

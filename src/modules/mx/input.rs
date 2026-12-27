@@ -1,3 +1,4 @@
+use ferrum_mx::MAX_AMOUNT;
 use laravel::lang;
 use laravel::numeric::Decimal;
 use laravel::validation::{InvalidInput, Rule, Rules};
@@ -20,11 +21,7 @@ impl AmountQuery {
         Rules::new()
             .field(
                 "amount",
-                vec![
-                    Rule::required(),
-                    Rule::min_value(0),
-                    Rule::max_value(999_999_999_999_u64),
-                ],
+                vec![Rule::required(), Rule::min_value(0), Rule::max_value(MAX_AMOUNT)],
             )
             .label("amount", label.clone())
             .validate(&Map::from_iter([("amount".to_owned(), json!(text))]))

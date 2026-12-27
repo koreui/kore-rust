@@ -26,6 +26,9 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
     - `WEBHOOKS_TIMEOUT` fuera de 1 a 240 segundos impide arrancar.
     - Con el módulo encendido, el token de la API y su aviso se guardan juntos: si el aviso falla, no se emite el token.
 - **Inquilinos** usa la librería `ferrum-tenancy`. Fuera de producción, una consulta que alcanza un modelo de inquilino sin filtrar falla con `UnscopedQuery`; se cambia con `TENANCY_GUARD`.
+- **Mx** usa la librería `ferrum-mx`:
+    - El importe en letra dice «UN PESO» y «UN MILLÓN DE PESOS», no «UN PESOS» ni «UN MILLÓN PESOS».
+    - La importación rechaza un archivo cortado o vacío, y al terminar olvida las consultas en caché.
 
 ### Migración
 
@@ -33,5 +36,6 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
 - En los modelos de inquilino, cambia `crate::core::tenancy` por `ferrum_tenancy` y `crate::belongs_to_tenant!` por `ferrum_tenancy::belongs_to_tenant!`. `crate::models::{Tenant, Domain}` también están en la librería, y `toggles().tenancy` es `config.section::<ferrum_tenancy::Tenancy>().enabled`.
 - Las rutas de inquilino van en `tenant_routes`, en `src/routes/web.rs`.
 - Un seeder o un test que toque filas de inquilino sin tener uno necesita `ferrum_tenancy::central`.
+- `crate::models::{MxState, MxPostalCode}` están en `ferrum_mx`, y `amount::in_words(&x, "PESOS", "M.N.")` es `ferrum_mx::amount_in_words(&x, &Currency::MXN)`.
 - Tablas y columnas nuevas: `received_webhooks` y `webhook_deliveries.claim`.
 - Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY` y `WEBHOOKS_PROCESS_TIMEOUT`.

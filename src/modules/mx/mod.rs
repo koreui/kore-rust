@@ -1,14 +1,8 @@
-mod amount;
 mod api;
-mod commands;
 mod input;
-mod postal_codes;
-mod sepomex;
 
-use laravel::console::Commands;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
-use laravel::schedule::Schedule;
 use utoipa::OpenApi as _;
 use utoipa::openapi::OpenApi;
 
@@ -41,12 +35,4 @@ pub fn api_routes(route: &mut Router, toggles: &Toggles) {
 
 pub fn api_docs() -> OpenApi {
     api::ApiDocs::openapi()
-}
-
-pub fn schedule(_schedule: &mut Schedule, _toggles: &Toggles) {}
-
-pub fn commands(commands: &mut Commands, toggles: &Toggles) {
-    if toggles.mx {
-        commands.add::<commands::ImportSepomex>();
-    }
 }

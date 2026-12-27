@@ -1860,7 +1860,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
- "csv",
+ "ferrum-mx",
  "ferrum-tenancy",
  "ferrum-webhooks",
  "hmac",
@@ -1887,6 +1887,17 @@ dependencies = [
  "utoipa",
  "webauthn-rs",
  "zip",
+]
+
+[[package]]
+name = "ferrum-mx"
+version = "0.1.0"
+dependencies = [
+ "csv",
+ "laravel-rust",
+ "serde",
+ "thiserror 2.0.24",
+ "tokio",
 ]
 
 [[package]]

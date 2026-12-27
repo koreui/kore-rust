@@ -3,7 +3,6 @@
 //!
 //! Cada módulo pregunta por su propio toggle dentro de esas funciones.
 
-use laravel::console::Commands;
 use laravel::container::Registrar;
 use laravel::prelude::*;
 use laravel::schedule::Schedule;
@@ -91,13 +90,7 @@ pub fn schedule(schedule: &mut Schedule, toggles: &Toggles) {
     e2e::schedule(schedule, toggles);
     files::schedule(schedule, toggles);
     health::schedule(schedule);
-    mx::schedule(schedule, toggles);
     notifications::schedule(schedule, toggles);
     pdf::schedule(schedule, toggles);
     platform::schedule(schedule, toggles);
-}
-
-/// Los comandos que sólo existen con su módulo encendido. Los demás se descubren solos.
-pub fn commands(commands: &mut Commands, toggles: &Toggles) {
-    mx::commands(commands, toggles);
 }

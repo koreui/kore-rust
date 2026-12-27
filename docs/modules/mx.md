@@ -1,6 +1,6 @@
 # Mx
 
-Catálogo de códigos postales de SEPOMEX e importe en letra. Se enciende con `MX_ENABLED`; apagado no hay rutas ni comando, pero las tablas existen.
+Catálogo de códigos postales de SEPOMEX e importe en letra. El catálogo, su importación y el importe son de la librería `ferrum-mx`; aquí están las rutas, su validación y el campo de formulario. Se enciende con `MX_ENABLED`; apagado no hay rutas ni comando, pero las tablas existen.
 
 | Variable | Por defecto | Para qué |
 | --- | --- | --- |
@@ -27,9 +27,10 @@ cargo run -- mx:sepomex:import --url=https://…/CPdescarga.txt --dry-run
 
 - Acepta el oficial (`|`, ISO-8859-1) y las copias en coma y UTF-8.
 - Repetirlo actualiza sin duplicar. No borra lo que SEPOMEX retira, para no romper direcciones guardadas.
+- Rechaza un archivo con la última línea cortada o sin asentamientos.
 - Escribe todo en una transacción: si falla, no queda a medias.
 - Siembra los 32 estados. Para tenerlos sin el catálogo: `cargo run -- db:seed mx_states`.
-- Tras importar, los códigos ya consultados siguen en caché hasta `MX_CACHE_TTL`.
+- Al terminar olvida las consultas en caché. Con el store `memory`, sólo las de su propio proceso: el servidor conserva las suyas hasta `MX_CACHE_TTL`.
 
 ## Campo de código postal
 
@@ -47,5 +48,5 @@ Consulta al completar cinco dígitos y, si sólo hay una colonia, la deja elegid
 ## Diferencias con kore
 
 - El campo consulta una ruta web propia, porque no hay Livewire que lo haga en el servidor.
-- El importe se calcula con `Decimal`, no con `float`.
+- El importe se calcula con `Decimal`, no con `float`, y escribe «UN PESO» y «UN MILLÓN DE PESOS».
 - La importación es una sola transacción; kore confirma por lotes.

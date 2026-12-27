@@ -1,5 +1,4 @@
 mod e2e;
-mod mx;
 
 use laravel::db::seeder;
 use laravel::model::create;
@@ -8,7 +7,6 @@ use crate::core::access::Role;
 use crate::models::User;
 
 pub use e2e::e2e;
-pub use mx::mx_states;
 
 /// Cuentas de demostración, todas con la contraseña `password`. Se puede repetir: una cuenta que
 /// ya existe no se toca.
