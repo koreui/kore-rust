@@ -6,7 +6,7 @@ import { AppLayout } from '@/layouts/app-layout';
 import { useDateTime } from '@/lib/dates';
 import { useT } from '@/lib/t';
 
-/** `HealthStatus`, de `ferrum-health`. */
+/** `HealthStatus`, de `kore-health-rust`. */
 type HealthStatus = 'ok' | 'warning' | 'failed' | 'crashed';
 
 interface Result {

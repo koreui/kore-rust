@@ -1,6 +1,6 @@
 # Backup
 
-Copia la base de datos y los archivos locales a uno o varios discos. Es la librería `ferrum-backup`; aquí sólo está la comprobación de `/health` (`src/modules/health`). Cómo restaurar: [`ops/backups.md`](../ops/backups.md).
+Copia la base de datos y los archivos locales a uno o varios discos. Es la librería `kore-backup-rust`; aquí sólo está la comprobación de `/health` (`src/modules/health`). Cómo restaurar: [`ops/backups.md`](../ops/backups.md).
 
 ## Activar
 
@@ -39,7 +39,7 @@ Si un disco falla, siguen con los demás y terminan con error.
 
 Las copias parciales acaban en `-db.zip` o `-files.zip`: no cuentan como recientes y nunca hacen borrar una completa. La completa más reciente no se borra nunca.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - El volcado es de PostgreSQL. La conexión tiene que estar en `DATABASE_URL`.
 - La contraseña de la base va en el entorno de `pg_dump`, no en un archivo ni en sus argumentos.

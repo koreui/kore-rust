@@ -1,4 +1,4 @@
-use ferrum_webhooks::{DeliveryStatus, WebhookDelivery, WebhookEndpoint};
+use kore_webhooks::{DeliveryStatus, WebhookDelivery, WebhookEndpoint};
 use laravel::db::{self, Builder, col};
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};

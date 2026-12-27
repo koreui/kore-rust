@@ -1,5 +1,5 @@
 ---
-name: ferrum-migration-change
+name: kore-migration-change
 description: Crea una tabla o cambia una existente. Úsalo cuando pidan añadir, renombrar, borrar o cambiar el tipo de una columna, o crear un índice.
 ---
 
@@ -16,7 +16,7 @@ table.string("name").length(100).nullable().change();
 
 - **Convive con la versión anterior** mientras se despliega. Una columna obligatoria nace con valor por defecto o nula; borrar o renombrar una en uso se hace en dos versiones.
 - **Tablas grandes**: un índice se crea con `.online()`, que exige una migración sin transacción (`&Connection`) y repetible.
-- **Las tablas de una librería** se cambian en `ferrum-libs`, no aquí.
+- **Las tablas de una librería** se cambian en `kore-rust-libs`, no aquí.
 - **No depende de un toggle** (R60) ni lleva catálogos de terceros dentro (R61).
 
 Después, actualiza el modelo y su factory, y ejecuta `cargo run -- migrate` y los tests. `migrate:fresh` borra la base: sólo en local y con permiso.

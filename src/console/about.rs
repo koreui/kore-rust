@@ -1,6 +1,6 @@
-use ferrum_backup::BackupConfig;
-use ferrum_files::FilesConfig;
-use ferrum_tenancy::Tenancy;
+use kore_backup::BackupConfig;
+use kore_files::FilesConfig;
+use kore_tenancy::Tenancy;
 use laravel::config::Config;
 use laravel::console::{Console, command};
 

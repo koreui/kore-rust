@@ -1,5 +1,5 @@
 ---
-name: ferrum-e2e-test
+name: kore-e2e-test
 description: Crea o amplía un test E2E de Playwright. Úsalo cuando pidan probar un recorrido en el navegador o comprobar qué ve cada rol.
 ---
 

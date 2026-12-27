@@ -1,5 +1,5 @@
 ---
-name: ferrum-action-create
+name: kore-action-create
 description: Añade un caso de uso al actions.rs de un módulo. Úsalo cuando pidan una operación de negocio nueva (cancelar un pedido, reenviar una invitación) o mover lógica fuera de un handler.
 ---
 

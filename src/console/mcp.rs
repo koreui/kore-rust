@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use ferrum_health::HealthConfig;
+use kore_health::HealthConfig;
 use laravel::console::command;
 use rmcp::handler::server::wrapper::{Json, Parameters};
 use rmcp::model::{Implementation, ServerCapabilities, ServerConfig};
@@ -24,7 +24,7 @@ const INSTRUCTIONS: &str = "Responde preguntas sobre este proyecto leyendo sus a
 /// Sirve las herramientas del proyecto a un agente (MCP por stdio).
 #[command("mcp", long_running)]
 async fn mcp() -> laravel::Result<()> {
-    let server = Ferrum::new(laravel::config().app.base_path.clone(), toggles(), settings());
+    let server = KoreServer::new(laravel::config().app.base_path.clone(), toggles(), settings());
 
     server.serve(rmcp::transport::stdio()).await?.waiting().await?;
 
@@ -32,7 +32,7 @@ async fn mcp() -> laravel::Result<()> {
 }
 
 #[derive(Clone)]
-struct Ferrum {
+struct KoreServer {
     base_path: PathBuf,
     /// Se leen al arrancar: cada herramienta corre en una tarea sin el contexto de la aplicación.
     toggles: Toggles,
@@ -124,16 +124,16 @@ struct ArchReport {
 }
 
 #[tool_handler]
-impl ServerHandler for Ferrum {
+impl ServerHandler for KoreServer {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-            .with_server_info(Implementation::new("ferrum", env!("CARGO_PKG_VERSION")))
+            .with_server_info(Implementation::new("kore-rust", env!("CARGO_PKG_VERSION")))
             .with_instructions(INSTRUCTIONS)
     }
 }
 
 #[tool_router]
-impl Ferrum {
+impl KoreServer {
     const fn new(base_path: PathBuf, toggles: Toggles, settings: Vec<Setting>) -> Self {
         Self {
             base_path,
@@ -388,15 +388,9 @@ mod tests {
 
     async fn call(tool: &'static str, arguments: Value) -> laravel::Result<Value> {
         let (client, server) = tokio::io::duplex(65_536);
-        let ferrum = Ferrum::new(env!("CARGO_MANIFEST_DIR").into(), toggles(), settings());
-        let serving = tokio::spawn(async move {
-            ferrum
-                .serve(server)
-                .await?
-                .waiting()
-                .await
-                .map_err(laravel::Error::from)
-        });
+        let kore = KoreServer::new(env!("CARGO_MANIFEST_DIR").into(), toggles(), settings());
+        let serving =
+            tokio::spawn(async move { kore.serve(server).await?.waiting().await.map_err(laravel::Error::from) });
 
         let client = Client.serve(client).await?;
         let mut request = CallToolRequestParams::new(tool);

@@ -1,6 +1,6 @@
 # Toggles
 
-Una capacidad opcional se enciende con una variable de entorno. Están en `src/config/toggles.rs`, salvo `TENANCY_ENABLED`, que sólo la lee su librería (`ferrum_tenancy::Tenancy`), y `cargo run -- about` dice cómo quedan en una instalación.
+Una capacidad opcional se enciende con una variable de entorno. Están en `src/config/toggles.rs`, salvo `TENANCY_ENABLED`, que sólo la lee su librería (`kore_tenancy::Tenancy`), y `cargo run -- about` dice cómo quedan en una instalación.
 
 | Variable | Por defecto | Enciende |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Una capacidad opcional se enciende con una variable de entorno. Están en `src/c
 
 Aparte, `API_DOCS` publica la especificación OpenAPI.
 
-Una [librería](overview.md#librerías) lee la misma variable en su propia sección para apagar sus comandos y su agenda. Aquí sólo hace falta el campo si Ferrum también depende de ella: rutas, listeners o interfaz.
+Una [librería](overview.md#librerías) lee la misma variable en su propia sección para apagar sus comandos y su agenda. Aquí sólo hace falta el campo si Kore Rust también depende de ella: rutas, listeners o interfaz.
 
 Las variables `FEATURE_*` no son toggles: dicen qué incluye la licencia de una instalación.
 

@@ -1,5 +1,5 @@
 ---
-name: ferrum-page-create
+name: kore-page-create
 description: Añade una pantalla de Inertia y React con su handler. Úsalo cuando pidan un listado, un formulario, un detalle o una página nueva.
 ---
 

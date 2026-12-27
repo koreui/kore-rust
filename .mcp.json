@@ -1,6 +1,6 @@
 {
     "mcpServers": {
-        "ferrum": {
+        "kore-rust": {
             "command": "cargo",
             "args": ["run", "--quiet", "--", "mcp"]
         }

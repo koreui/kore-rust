@@ -85,7 +85,7 @@ fn resolve(document: &str, link: &str) -> Option<String> {
 mod tests {
     use super::*;
 
-    const REPOSITORY: &str = "https://github.com/acme/ferrum";
+    const REPOSITORY: &str = "https://github.com/acme/kore-rust";
 
     fn url(document: &str, target: &str) -> String {
         match rewrite(document, target, Some(REPOSITORY)) {

@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use ferrum_files::{FileSlot, FileStore, LinkedFile, NewFile};
+use kore_files::{FileSlot, FileStore, LinkedFile, NewFile};
 use laravel::http::UploadedFile;
 use laravel::prelude::*;
 use laravel::{inertia, lang};

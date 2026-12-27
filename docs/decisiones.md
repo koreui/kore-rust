@@ -4,7 +4,7 @@ Punto de partida: `kore-laravel` (Laravel 13, Livewire, 62 reglas de arquitectur
 
 ## Qué cambia
 
-| En kore-laravel | En Ferrum | Motivo |
+| En kore-laravel | En Kore Rust | Motivo |
 | --- | --- | --- |
 | Livewire + kore-ui | Inertia + React | Es la interfaz oficial de Laravel Rust; no hay Livewire |
 | Roles y permisos en tablas (spatie) | Enums `Role` y `Permission` | Un permiso mal escrito no compila y TypeScript recibe los mismos tipos |
@@ -19,7 +19,7 @@ De las 62 reglas quedan las que siguen teniendo sentido, con quién verifica cad
 
 ## Librerías propias
 
-Lo que no depende de `User`, de los permisos ni de la interfaz de Ferrum se extrajo a `ferrum-libs`, para usarlo en proyectos que no parten de este boilerplate y corregirlo una sola vez. A cambio, un proyecto derivado ya no puede retocar ese código en su copia: lo cambia en la librería o deja de usarla. La lista está en la [visión general](architecture/overview.md#librerías).
+Lo que no depende de `User`, de los permisos ni de la interfaz de Kore Rust se extrajo a `kore-rust-libs`, para usarlo en proyectos que no parten de este boilerplate y corregirlo una sola vez. A cambio, un proyecto derivado ya no puede retocar ese código en su copia: lo cambia en la librería o deja de usarla. La lista está en la [visión general](architecture/overview.md#librerías).
 
 ## Qué se conserva
 
@@ -47,5 +47,5 @@ Lo que no depende de `User`, de los permisos ni de la interfaz de Ferrum se extr
 
 ## Coste asumido
 
-- **Roles fijos en código.** Como en kore, no se crean roles desde la interfaz; para casos sueltos están los permisos directos por usuario. Si un proyecto necesita roles editables, harán falta tablas.
+- **Roles fijos en código.** Como en kore-laravel, no se crean roles desde la interfaz; para casos sueltos están los permisos directos por usuario. Si un proyecto necesita roles editables, harán falta tablas.
 - **Framework en beta.** La guía válida es la de la versión instalada, no la del repositorio, que va por delante. El skill `writing-laravel-rust-apps` indica dónde está.

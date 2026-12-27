@@ -1,4 +1,4 @@
-use ferrum_tenancy::{central_routes, tenant_routes};
+use kore_tenancy::{central_routes, tenant_routes};
 use laravel::config::Config;
 use laravel::prelude::*;
 

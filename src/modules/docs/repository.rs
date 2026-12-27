@@ -88,7 +88,7 @@ mod tests {
 
     #[laravel::test]
     async fn only_documents_inside_the_folder_are_located() {
-        let base = std::env::temp_dir().join(format!("ferrum-docs-{}", laravel::str::uuid()));
+        let base = std::env::temp_dir().join(format!("kore-rust-docs-{}", laravel::str::uuid()));
         let docs = base.join("docs");
         fs::create_dir_all(docs.join("guides")).await.unwrap();
         fs::write(base.join("secret.md"), "secreto").await.unwrap();

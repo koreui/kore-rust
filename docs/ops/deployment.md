@@ -13,7 +13,7 @@ Internet ─ proxy (TLS) ─ 127.0.0.1:8000 ─ app ─┬─ postgres
 Hace falta Docker con Compose, un dominio y un proxy.
 
 ```bash
-git clone <repositorio> /opt/ferrum && cd /opt/ferrum
+git clone <repositorio> /opt/kore-rust && cd /opt/kore-rust
 cp .env.example .env && chmod 600 .env
 ```
 
@@ -45,7 +45,7 @@ Compose fija el entorno de producción, la base, Redis y los logs en JSON; lo qu
 
 ```bash
 docker compose -f compose.prod.yaml build migrate
-docker run --rm ferrum:latest key:generate --show
+docker run --rm kore-rust:latest key:generate --show
 ```
 
 Arranca y crea el primer superadministrador, después de registrarte en la web:
@@ -53,7 +53,7 @@ Arranca y crea el primer superadministrador, después de registrarte en la web:
 ```bash
 docker compose -f compose.prod.yaml up -d --wait app
 docker compose -f compose.prod.yaml up -d
-docker compose -f compose.prod.yaml exec app ./ferrum users:promote tu@correo.com
+docker compose -f compose.prod.yaml exec app ./kore-rust users:promote tu@correo.com
 ```
 
 No ejecutes el seeder: crea cuentas con contraseña conocida.
@@ -87,7 +87,7 @@ docker compose -f compose.prod.yaml up -d
 
 `migrate` se ejecuta antes que los demás: si falla, siguen los contenedores antiguos. Una migración tiene que convivir unos segundos con el código anterior, así que borrar una columna se hace en dos versiones.
 
-Para etiquetar cada versión, exporta `FERRUM_VERSION` antes de construir y arrancar. Volver a la anterior es arrancar con su etiqueta, pero la base no retrocede.
+Para etiquetar cada versión, exporta `KORE_VERSION` antes de construir y arrancar. Volver a la anterior es arrancar con su etiqueta, pero la base no retrocede.
 
 ## PDF
 
@@ -97,7 +97,7 @@ Para etiquetar cada versión, exporta `FERRUM_VERSION` antes de construir y arra
 
 ```bash
 docker compose -f compose.prod.yaml ps
-docker compose -f compose.prod.yaml exec app ./ferrum about
+docker compose -f compose.prod.yaml exec app ./kore-rust about
 curl -H "X-Secret-Token: $HEALTH_SECRET_TOKEN" https://ejemplo.com/health/json
 ```
 

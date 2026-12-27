@@ -1,6 +1,6 @@
 # Reglas de arquitectura
 
-Vienen de las 62 reglas de kore-laravel y conservan su número. Quedan las que siguen teniendo sentido en Rust; [al final](#reglas-de-kore-que-ya-no-hacen-falta) están las que no y por qué.
+Vienen de las 62 reglas de kore-laravel y conservan su número. Quedan las que siguen teniendo sentido en Rust; [al final](#reglas-de-kore-laravel-que-ya-no-hacen-falta) están las que no y por qué.
 
 Cada regla dice quién la verifica:
 
@@ -64,7 +64,7 @@ Si lo cambiara, encender un módulo dejaría cuentas sin permisos que ya tenían
 ### R63 · Toda ruta de `/api/v1` está en la especificación OpenAPI
 > Verifica: tests (`tests/api_docs.rs`)
 
-Nueva en Ferrum. En kore la especificación se deducía del código; aquí se declara junto al handler.
+Nueva en Kore Rust. En kore-laravel la especificación se deducía del código; aquí se declara junto al handler.
 
 ## Código
 
@@ -117,7 +117,7 @@ Y responde lo mismo exista o no la cuenta.
 > Verifica: tests (`tests/production.rs`)
 
 ### R48 · Producción hace copias cifradas y vigiladas
-> Verifica: tests de `ferrum-backup` y `tests/health.rs` · que se enciendan y tengan contraseña: manual, con `about`
+> Verifica: tests de `kore-backup-rust` y `tests/health.rs` · que se enciendan y tengan contraseña: manual, con `about`
 
 El monitor y `/health` miran los mismos discos en los que se escribe (`BACKUP_DISKS`).
 
@@ -127,7 +127,7 @@ El monitor y `/health` miran los mismos discos en los que se escribe (`BACKUP_DI
 ### R55 · La dirección de un archivo privado sale de `FileStore`
 > Verifica: `arch:check` (`file_addresses_come_from_the_store`)
 
-Sólo `ferrum-files` firma direcciones: en `src/` no se firma ninguna.
+Sólo `kore-files-rust` firma direcciones: en `src/` no se firma ninguna.
 
 ### R56 · Desde la interfaz un archivo se archiva, no se borra
 > Verifica: tests (`tests/files.rs`) · manual
@@ -224,11 +224,11 @@ En `.claude/skills` va un enlace relativo por skill.
 ### R50 · `AGENTS.md` es la única guía para agentes
 > Verifica: `arch:check` (`agents_share_skills_and_instructions`)
 
-`CLAUDE.md` sólo la importa. En kore había que regenerar una desde la otra.
+`CLAUDE.md` sólo la importa. En kore-laravel había que regenerar una desde la otra.
 
-## Reglas de kore que ya no hacen falta
+## Reglas de kore-laravel que ya no hacen falta
 
-| Regla de kore | Motivo |
+| Regla de kore-laravel | Motivo |
 | --- | --- |
 | R2 · Nombre de las Actions | Son funciones dentro de su módulo: el nombre no necesita prefijos |
 | R3 · Lista cerrada de carpetas | Un módulo es una carpeta plana de archivos privados |

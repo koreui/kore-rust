@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use ferrum_backup::BackupConfig;
-use ferrum_health::{Check, Outcome};
+use kore_backup::BackupConfig;
+use kore_health::{Check, Outcome};
 use laravel::lang;
 use serde_json::json;
 
@@ -24,7 +24,7 @@ impl Check for BackupsCheck {
             .oldest_allowed(laravel::now().timestamp());
         let mut newest = Vec::new();
 
-        for status in ferrum_backup::status().await {
+        for status in kore_backup::status().await {
             let disk = status.disk;
 
             let Some(made_at) = status.newest_full? else {

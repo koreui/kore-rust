@@ -1,6 +1,6 @@
 ---
 name: Propuesta
-about: Algo que Ferrum debería traer hecho
+about: Algo que Kore Rust debería traer hecho
 title: 'feat: '
 labels: enhancement
 ---

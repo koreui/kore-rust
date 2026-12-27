@@ -1,6 +1,6 @@
 # Exportar datos
 
-La exportación reutiliza los filtros del listado, así que descarga lo que se ve en pantalla. Ferrum no trae ninguna hecha.
+La exportación reutiliza los filtros del listado, así que descarga lo que se ve en pantalla. Kore Rust no trae ninguna hecha.
 
 | Formato | Con qué |
 | --- | --- |

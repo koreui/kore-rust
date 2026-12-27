@@ -1,4 +1,4 @@
-use ferrum_tenancy::tenant;
+use kore_tenancy::tenant;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use serde_json::json;

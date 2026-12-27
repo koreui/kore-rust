@@ -1,11 +1,11 @@
 #![allow(clippy::unwrap_used)]
 
-//! Lo que Ferrum hace con `ferrum-files`: el avatar, el borrado de cuentas y la carpeta del
+//! Lo que Kore Rust hace con `kore-files-rust`: el avatar, el borrado de cuentas y la carpeta del
 //! inquilino. El almacén lo prueba la librería.
 
 use app::core::access::{Permission, Role};
 use app::models::User;
-use ferrum_files::{FileSlot, FileStore, Media, NewFile};
+use kore_files::{FileSlot, FileStore, Media, NewFile};
 use laravel::http::client::Attachment;
 use laravel::testing::prelude::*;
 use laravel::{db, storage};
@@ -220,7 +220,7 @@ async fn files_are_stored_in_the_folder_of_the_tenant(app: Application) -> larav
     let file = || NewFile::from_bytes("a.txt", None, "hola");
 
     files.store(&owner, file(), &slot, user.id).await?;
-    ferrum_tenancy::identify("acme")?;
+    kore_tenancy::identify("acme")?;
     let stored = files.store(&owner, file(), &slot, user.id).await?;
 
     let media = Media::query().order_by(Media::id).get().await?;

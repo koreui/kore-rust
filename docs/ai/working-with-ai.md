@@ -10,11 +10,11 @@
 
 | Skill | Cuándo |
 | --- | --- |
-| `ferrum-module-scaffold` | Crear un módulo |
-| `ferrum-action-create` | Añadir un caso de uso |
-| `ferrum-page-create` | Añadir una pantalla |
-| `ferrum-migration-change` | Crear una tabla o cambiar una columna |
-| `ferrum-e2e-test` | Cubrir un recorrido en el navegador |
+| `kore-module-scaffold` | Crear un módulo |
+| `kore-action-create` | Añadir un caso de uso |
+| `kore-page-create` | Añadir una pantalla |
+| `kore-migration-change` | Crear una tabla o cambiar una columna |
+| `kore-e2e-test` | Cubrir un recorrido en el navegador |
 
 Los demás vienen con Laravel Rust. Para añadir uno: su carpeta en `.agents/skills/` y el enlace, que `arch:check` exige (R49):
 

@@ -70,7 +70,7 @@ impl SettingsCatalog {
 pub(super) fn settings(env: &Env) -> SettingsCatalog {
     use SettingKind::{Email, String as Line, Text};
 
-    let app_name: String = env.get("APP_NAME").unwrap_or_else(|| "Ferrum".to_owned());
+    let app_name: String = env.get("APP_NAME").unwrap_or_else(|| "Kore".to_owned());
 
     SettingsCatalog {
         cache_ttl: Duration::from_secs(env.get("SETTINGS_CACHE_TTL").unwrap_or(3600)).into(),

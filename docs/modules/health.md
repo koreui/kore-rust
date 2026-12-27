@@ -1,6 +1,6 @@
 # Health
 
-Comprueba que lo que rodea a la aplicación funciona. Es la librería `ferrum-health`, cuyo README explica cómo añadir una comprobación propia. Aquí están la página `/health` y la comprobación `Backups`, que se registran en `src/modules/health`.
+Comprueba que lo que rodea a la aplicación funciona. Es la librería `kore-health-rust`, cuyo README explica cómo añadir una comprobación propia. Aquí están la página `/health` y la comprobación `Backups`, que se registran en `src/modules/health`.
 
 | Variable | Por defecto | Qué controla |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Las dos últimas enseñan la última pasada; con `?fresh=1` la repiten. `/health
 
 Si se para la agenda, nadie ejecuta `health:check` y no sale ningún aviso. Para eso está `SCHEDULE_HEARTBEAT_URL`: cada latido visita esa dirección, y un servicio externo avisa cuando dejan de llegar.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
-- La comprobación de la cola es nueva: en kore, un worker caído no se notaba.
+- La comprobación de la cola es nueva: en kore-laravel, un worker caído no se notaba.
 - `/health` es una página de la aplicación, no la del paquete de Spatie. `/health/json` conserva su formato.

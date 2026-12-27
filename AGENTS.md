@@ -1,4 +1,4 @@
-# Ferrum
+# Kore Rust
 
 Boilerplate de Laravel Rust: monolito modular con Inertia, React, TypeScript y Tailwind. El qué y el porqué están en `docs/decisiones.md`; lo pendiente, en `docs/hoja-de-ruta.md`.
 
@@ -8,7 +8,7 @@ Boilerplate de Laravel Rust: monolito modular con Inertia, React, TypeScript y T
 - `src/core/` — Núcleo compartido: permisos y roles, errores de la API, Inertia, seguridad.
 - `src/models/` — Un archivo por modelo, con su policy y su factory.
 - `src/modules/<dominio>/` — Un módulo por dominio: `pages.rs` (Inertia), `api.rs`, `input.rs` (validación), `actions.rs` (casos de uso) y `commands.rs`.
-- `../ferrum-libs/crates/` — Librerías propias que Ferrum registra en `src/app.rs`: lo que vale para cualquier aplicación. Su README manda; no se reexportan sus tipos.
+- `../kore-rust-libs/crates/` — Librerías propias que Kore Rust registra en `src/app.rs`: lo que vale para cualquier aplicación. Su README manda; no se reexportan sus tipos.
 - `src/routes/` — Sólo compone las rutas que expone cada módulo.
 - `database/` — Migraciones y seeders.
 - `resources/js/` — Páginas, componentes y tipos. `types/generated/` lo escribe `cargo test`: no se edita a mano.
@@ -35,7 +35,7 @@ El catálogo completo, con quién verifica cada una, está en `docs/architecture
 - Format Rust: `cargo fmt`
 - Typecheck frontend: `npm run types:check`
 - Lint/format frontend: `npm run check` / `npm run check:fix`
-- Run browser tests: `npm run e2e` (one file: `npm run e2e -- tests/e2e/specs/users`); it wipes `ferrum_e2e`
+- Run browser tests: `npm run e2e` (one file: `npm run e2e -- tests/e2e/specs/users`); it wipes `kore_rust_e2e`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
 
 ## Conventions
@@ -50,11 +50,11 @@ El catálogo completo, con quién verifica cada una, está en `docs/architecture
 
 Load the relevant skill under `.agents/skills/` when working on these areas:
 
-- `ferrum-module-scaffold` — Crear un módulo.
-- `ferrum-action-create` — Añadir un caso de uso.
-- `ferrum-page-create` — Añadir una pantalla.
-- `ferrum-migration-change` — Crear una tabla o cambiar una columna.
-- `ferrum-e2e-test` — Cubrir un recorrido en el navegador.
+- `kore-module-scaffold` — Crear un módulo.
+- `kore-action-create` — Añadir un caso de uso.
+- `kore-page-create` — Añadir una pantalla.
+- `kore-migration-change` — Crear una tabla o cambiar una columna.
+- `kore-e2e-test` — Cubrir un recorrido en el navegador.
 - `writing-laravel-rust-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Rust style.
 - `database-and-models` — Models, typed queries, relationships, forward-only migrations, schema builder, and factories.
 - `validation-and-input` — Typed request bodies (`Valid<T>`), query structs (`Query<T>`), authorization hooks, and custom rules.

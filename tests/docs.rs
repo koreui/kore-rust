@@ -4,7 +4,7 @@ fn enabled() -> Application {
     app::testing::configure()
         .with_envs([
             ("DOCS_ENABLED", "true"),
-            ("DOCS_REPOSITORY_URL", "https://github.com/acme/ferrum"),
+            ("DOCS_REPOSITORY_URL", "https://github.com/acme/kore-rust"),
         ])
         .create()
 }
@@ -21,8 +21,11 @@ async fn the_index_lists_every_document(app: Application) {
         .assert_inertia()
         .component("docs/Show")
         .equals("document.path", "README")
-        .equals("document.title", "Documentación de Ferrum")
-        .equals("source_url", "https://github.com/acme/ferrum/blob/main/docs/README.md")
+        .equals("document.title", "Documentación de Kore Rust")
+        .equals(
+            "source_url",
+            "https://github.com/acme/kore-rust/blob/main/docs/README.md",
+        )
         .satisfies("entries", |entries: Vec<serde_json::Value>| {
             [("decisiones", "Decisiones"), ("modules/webhooks", "Webhooks")]
                 .iter()
@@ -43,7 +46,7 @@ async fn a_document_is_rendered_with_its_index(app: Application) {
         .equals("document.title", "Webhooks")
         .equals(
             "source_url",
-            "https://github.com/acme/ferrum/blob/main/docs/modules/webhooks.md",
+            "https://github.com/acme/kore-rust/blob/main/docs/modules/webhooks.md",
         )
         .satisfies("document.html", |html: String| {
             html.contains("<table>") && html.contains("<h2 id=")

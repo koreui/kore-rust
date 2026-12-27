@@ -19,7 +19,7 @@ alias dc='docker compose -f compose.prod.yaml'
 1. Elige la copia y sácala. Si está en S3, descárgala del bucket.
 
 ```bash
-dc exec app ./ferrum backup:list
+dc exec app ./kore-rust backup:list
 dc cp "app:/app/storage/app/private/<carpeta>/<fecha>.zip" copia.zip
 ```
 
@@ -33,15 +33,15 @@ dc cp "app:/app/storage/app/private/<carpeta>/<fecha>.zip" copia.zip
 
 ```bash
 dc stop app worker scheduler
-dc exec postgres pg_dump -U ferrum ferrum > antes-de-restaurar.sql
+dc exec postgres pg_dump -U kore_rust kore_rust > antes-de-restaurar.sql
 ```
 
 4. Restaura la base en una vacía.
 
 ```bash
-dc exec postgres dropdb -U ferrum ferrum
-dc exec postgres createdb -U ferrum ferrum
-dc exec -T postgres psql -U ferrum -d ferrum --set ON_ERROR_STOP=1 --single-transaction --quiet < restore/db-dumps/database.sql
+dc exec postgres dropdb -U kore_rust kore_rust
+dc exec postgres createdb -U kore_rust kore_rust
+dc exec -T postgres psql -U kore_rust -d kore_rust --set ON_ERROR_STOP=1 --single-transaction --quiet < restore/db-dumps/database.sql
 ```
 
 5. Restaura los archivos.
@@ -54,7 +54,7 @@ dc run --rm --no-deps -T --entrypoint tar app -xf - -C /app/storage/app < <(tar 
 
 ```bash
 dc up -d
-dc exec app ./ferrum health:check
+dc exec app ./kore-rust health:check
 ```
 
 7. Borra `restore/`, `copia.zip` y `antes-de-restaurar.sql`: contienen la base sin cifrar.

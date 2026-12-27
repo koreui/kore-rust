@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use async_trait::async_trait;
-use ferrum_audit::{Activity, AuditCauser as _, Causer};
+use kore_audit::{Activity, AuditCauser as _, Causer};
 use laravel::container::singleton;
 use laravel::errors::Status;
 use laravel::model::create;

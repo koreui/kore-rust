@@ -1,4 +1,4 @@
-use ferrum_webhooks::WebhookPublisher;
+use kore_webhooks::WebhookPublisher;
 use laravel::event::{Event, listener};
 use serde_json::json;
 

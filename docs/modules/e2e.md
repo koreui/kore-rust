@@ -46,7 +46,7 @@ No llevan CSRF: las llama Node, no una página.
 | Variable | Por defecto | Qué controla |
 | --- | --- | --- |
 | `E2E_PORT` | 8030 | Puerto de la suite y del manual |
-| `E2E_DATABASE_URL` | `ferrum_e2e` en local | Otra base; **se borra entera** |
+| `E2E_DATABASE_URL` | `kore_rust_e2e` en local | Otra base; **se borra entera** |
 | `E2E_SKIP_SEED` | | Con `1`, no recrea la base |
 | `E2E_MAILBOX` | `storage/logs/e2e-mail.jsonl` | Dónde escribe el mailer `e2e` |
 
@@ -80,7 +80,7 @@ Los tests corren en paralelo contra un solo servidor y una sola base. Es seguro 
 
 Qué está cubierto y qué no: [`FLUJOS.md`](../../tests/e2e/FLUJOS.md).
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - PostgreSQL en vez de SQLite, y un servidor compilado en vez de `artisan serve`.
 - El correo se lee de un buzón con un mensaje por línea, no analizando el log.

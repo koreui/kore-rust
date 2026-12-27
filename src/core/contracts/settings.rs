@@ -38,7 +38,7 @@ impl Organization {
         };
 
         Self {
-            name: value("organization.name").unwrap_or_else(|| "Ferrum".to_owned()),
+            name: value("organization.name").unwrap_or_else(|| "Kore".to_owned()),
             legal_name: value("organization.legal_name"),
             tax_id: value("organization.tax_id"),
             address: value("organization.address"),

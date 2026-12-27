@@ -1,6 +1,6 @@
 # Visión general
 
-Ferrum es un monolito modular: un solo binario, una base PostgreSQL y un módulo por dominio.
+Kore Rust es un monolito modular: un solo binario, una base PostgreSQL y un módulo por dominio.
 
 | Carpeta | Contiene | Puede usar |
 | --- | --- | --- |
@@ -14,19 +14,19 @@ Ferrum es un monolito modular: un solo binario, una base PostgreSQL y un módulo
 
 ## Librerías
 
-Lo que vale para cualquier aplicación de Laravel Rust, aunque no sea Ferrum, está en `ferrum-libs`, un crate por capacidad. Ferrum las registra en `src/app.rs` y se queda con lo suyo: páginas, permisos, textos de la interfaz y toggles. Cada una trae su configuración, sus migraciones, sus comandos, su agenda y su README.
+Lo que vale para cualquier aplicación de Laravel Rust, aunque no sea Kore Rust, está en `kore-rust-libs`, un crate por capacidad. Kore Rust las registra en `src/app.rs` y se queda con lo suyo: páginas, permisos, textos de la interfaz y toggles. Cada una trae su configuración, sus migraciones, sus comandos, su agenda y su README.
 
-| Crate | Qué trae | Qué queda en Ferrum |
+| Crate | Qué trae | Qué queda en Kore Rust |
 | --- | --- | --- |
-| `ferrum-audit` | Quién cambió qué, en `activity_log` | Qué modelos y columnas se auditan ([Users](../modules/users.md#auditoría)) |
-| `ferrum-backup` | Copias de la base y los archivos, retención y vigilancia | La comprobación de `/health` ([Backup](../modules/backup.md)) |
-| `ferrum-files` | Archivos por hueco, versiones, miniaturas, compresión y subida al disco | El avatar, el borrado con la cuenta y `SlotUpload` ([Files](../modules/files.md)) |
-| `ferrum-health` | Comprobaciones, historial, avisos y `/health/json` | La página `/health` y su permiso ([Health](../modules/health.md)) |
-| `ferrum-mx` | Códigos postales de SEPOMEX e importe en letra | Las rutas y el campo de código postal ([Mx](../modules/mx.md)) |
-| `ferrum-tenancy` | Inquilinos por dominio y aislamiento de sus filas | La portada de cada lado ([Tenancy](../modules/tenancy.md)) |
-| `ferrum-webhooks` | Envío, firma, reintentos y recepción | El catálogo de eventos, la pantalla y su policy ([Webhooks](../modules/webhooks.md)) |
+| `kore-audit-rust` | Quién cambió qué, en `activity_log` | Qué modelos y columnas se auditan ([Users](../modules/users.md#auditoría)) |
+| `kore-backup-rust` | Copias de la base y los archivos, retención y vigilancia | La comprobación de `/health` ([Backup](../modules/backup.md)) |
+| `kore-files-rust` | Archivos por hueco, versiones, miniaturas, compresión y subida al disco | El avatar, el borrado con la cuenta y `SlotUpload` ([Files](../modules/files.md)) |
+| `kore-health-rust` | Comprobaciones, historial, avisos y `/health/json` | La página `/health` y su permiso ([Health](../modules/health.md)) |
+| `kore-mx-rust` | Códigos postales de SEPOMEX e importe en letra | Las rutas y el campo de código postal ([Mx](../modules/mx.md)) |
+| `kore-tenancy-rust` | Inquilinos por dominio y aislamiento de sus filas | La portada de cada lado ([Tenancy](../modules/tenancy.md)) |
+| `kore-webhooks-rust` | Envío, firma, reintentos y recepción | El catálogo de eventos, la pantalla y su policy ([Webhooks](../modules/webhooks.md)) |
 
-Los tipos de una librería se importan directamente de ella (`ferrum_webhooks::WebhookEndpoint`), sin reexportarlos.
+Los tipos de una librería se importan directamente de ella (`kore_webhooks::WebhookEndpoint`), sin reexportarlos.
 
 ## El binario
 
@@ -34,11 +34,11 @@ El mismo ejecutable hace de servidor y de consola:
 
 | Orden | Proceso |
 | --- | --- |
-| `ferrum` | Servidor web |
-| `ferrum queue:work` | Worker de la cola |
-| `ferrum schedule:work` | Agenda |
-| `ferrum migrate --force` | Migraciones |
-| `ferrum about` | Entorno, drivers y toggles de esta instalación |
+| `kore-rust` | Servidor web |
+| `kore-rust queue:work` | Worker de la cola |
+| `kore-rust schedule:work` | Agenda |
+| `kore-rust migrate --force` | Migraciones |
+| `kore-rust about` | Entorno, drivers y toggles de esta instalación |
 
 `arch:check` y `mcp` son herramientas de desarrollo y no se compilan en `--release`.
 
@@ -48,7 +48,7 @@ El mismo ejecutable hace de servidor y de consola:
 
 - `ProductionGuard` impide arrancar en producción con `APP_DEBUG=true`.
 - `SentryProvider` envía errores si hay DSN.
-- Los de las librerías reciben lo que cada una necesita de Ferrum, como el catálogo de eventos de los webhooks.
+- Los de las librerías reciben lo que cada una necesita de Kore Rust, como el catálogo de eventos de los webhooks.
 
 ## Una petición
 

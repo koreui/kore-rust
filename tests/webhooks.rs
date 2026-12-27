@@ -1,7 +1,7 @@
 use app::core::access::Permission;
 use app::models::User;
 use app::modules::auth::events::ApiTokenIssued;
-use ferrum_webhooks::{DeliveryStatus, WebhookDelivery, WebhookDeliveryQueued, WebhookEndpoint};
+use kore_webhooks::{DeliveryStatus, WebhookDelivery, WebhookDeliveryQueued, WebhookEndpoint};
 use laravel::db;
 use laravel::event;
 use laravel::http::client;

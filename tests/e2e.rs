@@ -24,11 +24,11 @@ fn database_url(name: &str) -> String {
 
 /// Cada test tiene su buzón: corren en paralelo.
 fn open() -> ApplicationBuilder {
-    let mailbox = std::env::temp_dir().join(format!("ferrum-e2e-{}.jsonl", laravel::str::random(16)));
+    let mailbox = std::env::temp_dir().join(format!("kore-rust-e2e-{}.jsonl", laravel::str::random(16)));
 
     app::testing::configure().with_envs([
         ("E2E_HARNESS", "true"),
-        ("DATABASE_URL", &database_url("ferrum_harness_test")),
+        ("DATABASE_URL", &database_url("kore_rust_harness_test")),
         ("E2E_MAILBOX", &mailbox.to_string_lossy()),
         ("MAIL_MAILER", "e2e"),
     ])
@@ -54,7 +54,7 @@ fn in_production() -> Application {
             ("APP_ENV", "production"),
             ("APP_DEBUG", "false"),
             ("E2E_HARNESS", "true"),
-            ("DATABASE_URL", &database_url("ferrum_harness_test")),
+            ("DATABASE_URL", &database_url("kore_rust_harness_test")),
             ("CACHE_STORE", "memory"),
             ("MAIL_MAILER", "log"),
             ("SESSION_DRIVER", "memory"),
@@ -64,7 +64,7 @@ fn in_production() -> Application {
 
 fn on_a_real_database() -> Application {
     open()
-        .with_envs([("DATABASE_URL", &*database_url("ferrum")), ("MAIL_MAILER", "log")])
+        .with_envs([("DATABASE_URL", &*database_url("kore_rust")), ("MAIL_MAILER", "log")])
         .create()
 }
 
@@ -108,7 +108,7 @@ async fn the_ping_says_what_it_is_connected_to(app: Application) -> laravel::Res
     app.get("/__e2e__/ping").await.assert_ok().assert_json(json!({
         "ok": true,
         "environment": "testing",
-        "database": "ferrum_harness_test",
+        "database": "kore_rust_harness_test",
         "users": 2,
     }));
 
@@ -280,7 +280,7 @@ async fn the_mailbox_filters_by_recipient(app: Application) -> laravel::Result<(
         (
             "buzon@e2e.test",
             "Tu código de acceso",
-            "Tu código es 481516. Entra en https://ferrum.test/x?a=1&b=2",
+            "Tu código es 481516. Entra en https://kore-rust.test/x?a=1&b=2",
         ),
         ("otra@e2e.test", "Y otro más", "Tu código es 111111."),
     ] {
@@ -298,7 +298,7 @@ async fn the_mailbox_filters_by_recipient(app: Application) -> laravel::Result<(
             "to": "buzon@e2e.test",
             "subject": "Tu código de acceso",
             "otp": "481516",
-            "links": ["https://ferrum.test/x?a=1&b=2"],
+            "links": ["https://kore-rust.test/x?a=1&b=2"],
         }));
     app.get("/__e2e__/mail/last?to=nadie@e2e.test")
         .await

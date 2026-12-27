@@ -8,7 +8,7 @@ test.describe('Portada', () => {
         for (const [link, heading] of [
             ['Crear cuenta', 'Crear cuenta'],
             ['Iniciar sesión', 'Iniciar sesión'],
-            ['Documentación', 'Documentación de Ferrum'],
+            ['Documentación', 'Documentación de Kore Rust'],
         ] as const) {
             await page.goto('/');
             await page.getByRole('main').getByRole('link', { name: link }).click();

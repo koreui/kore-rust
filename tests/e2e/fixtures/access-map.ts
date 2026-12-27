@@ -65,8 +65,8 @@ export const SCREENS: Screen[] = [
     { path: '/notifications', heading: 'Notificaciones', access: anyAccount },
     { path: '/notifications/preferences', heading: 'Preferencias de notificación', access: anyAccount },
     { path: '/health', heading: 'Salud del sistema', access: superadminOnly },
-    { path: '/api/docs', heading: 'Ferrum API', access: { ...superadminOnly, guest: 403 } },
-    { path: '/docs', heading: 'Documentación de Ferrum', access: everyone },
+    { path: '/api/docs', heading: 'Kore API', access: { ...superadminOnly, guest: 403 } },
+    { path: '/docs', heading: 'Documentación de Kore Rust', access: everyone },
     { path: '/docs/modules/users', heading: 'Users', access: everyone },
     // Apagadas en `.env.e2e`, o sólo de `APP_ENV=local`: no pueden dejar rutas sueltas...
     { path: '/pdf/preview', heading: '', access: missing },

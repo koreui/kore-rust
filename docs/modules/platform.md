@@ -74,10 +74,10 @@ pub fn new_billing(user: &User) -> bool {
 if user.features().active(new_billing).await? { … }
 ```
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - Las features son un enum: preguntar por una que no existe no compila, en vez de comportarse como apagada. `features:list` no necesita el aviso de lista vacía.
 - `Settings::get` no acepta un valor por defecto del llamador: lo pone el catálogo.
-- Los ajustes viajan con su clave (`organization.name`); el «slug» de kore existía por Livewire.
+- Los ajustes viajan con su clave (`organization.name`); el «slug» de kore-laravel existía por Livewire.
 - `next` usa una sentencia en lugar de `lockForUpdate` con reintento.
 - La variable de las feature flags es `FEATURE_STORE`, no `PENNANT_STORE`.

@@ -1,6 +1,6 @@
 # Mx
 
-Catálogo de códigos postales de SEPOMEX e importe en letra. El catálogo, su importación y el importe son de la librería `ferrum-mx`; aquí están las rutas, su validación y el campo de formulario. Se enciende con `MX_ENABLED`; apagado no hay rutas ni comando, pero las tablas existen.
+Catálogo de códigos postales de SEPOMEX e importe en letra. El catálogo, su importación y el importe son de la librería `kore-mx-rust`; aquí están las rutas, su validación y el campo de formulario. Se enciende con `MX_ENABLED`; apagado no hay rutas ni comando, pero las tablas existen.
 
 | Variable | Por defecto | Para qué |
 | --- | --- | --- |
@@ -45,8 +45,8 @@ cargo run -- mx:sepomex:import --url=https://…/CPdescarga.txt --dry-run
 
 Consulta al completar cinco dígitos y, si sólo hay una colonia, la deja elegida.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - El campo consulta una ruta web propia, porque no hay Livewire que lo haga en el servidor.
 - El importe se calcula con `Decimal`, no con `float`, y escribe «UN PESO» y «UN MILLÓN DE PESOS».
-- La importación es una sola transacción; kore confirma por lotes.
+- La importación es una sola transacción; kore-laravel confirma por lotes.

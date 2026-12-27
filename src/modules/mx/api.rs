@@ -1,4 +1,4 @@
-use ferrum_mx::{Currency, is_well_formed, lookup};
+use kore_mx::{Currency, is_well_formed, lookup};
 use laravel::lang;
 use laravel::prelude::*;
 use laravel::validation::InvalidInput;
@@ -20,7 +20,7 @@ pub struct AmountInWords {
     words: String,
 }
 
-// `ferrum_mx::PostalCode` con su esquema OpenAPI, que la librería no conoce. La conversión nombra
+// `kore_mx::PostalCode` con su esquema OpenAPI, que la librería no conoce. La conversión nombra
 // todos los campos: si la librería cambia uno, no compila.
 #[derive(Serialize, ToSchema)]
 pub struct PostalCode {
@@ -44,11 +44,11 @@ pub struct Settlement {
     kind: String,
 }
 
-impl From<ferrum_mx::PostalCode> for PostalCode {
-    fn from(found: ferrum_mx::PostalCode) -> Self {
-        let ferrum_mx::PostalCode {
+impl From<kore_mx::PostalCode> for PostalCode {
+    fn from(found: kore_mx::PostalCode) -> Self {
+        let kore_mx::PostalCode {
             postal_code,
-            state: ferrum_mx::State { code, name },
+            state: kore_mx::State { code, name },
             municipality,
             city,
             settlements,
@@ -61,7 +61,7 @@ impl From<ferrum_mx::PostalCode> for PostalCode {
             city,
             settlements: settlements
                 .into_iter()
-                .map(|ferrum_mx::Settlement { name, kind }| Settlement { name, kind })
+                .map(|kore_mx::Settlement { name, kind }| Settlement { name, kind })
                 .collect(),
         }
     }
@@ -74,7 +74,7 @@ pub async fn amount_in_words(Query(query): Query<AmountQuery>) -> laravel::Resul
 
     Ok(Json(Data::new(AmountInWords {
         amount: amount.round(2).to_f64().unwrap_or_default(),
-        words: ferrum_mx::amount_in_words(&amount, &Currency::MXN)?,
+        words: kore_mx::amount_in_words(&amount, &Currency::MXN)?,
     })))
 }
 

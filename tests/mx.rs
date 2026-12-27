@@ -1,4 +1,4 @@
-use ferrum_mx::{MxPostalCode, MxState};
+use kore_mx::{MxPostalCode, MxState};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -172,7 +172,7 @@ async fn amounts_out_of_range_are_validation_errors(app: Application) {
     }
 }
 
-/// El seeder es de la librería: sin `seeders.discover("ferrum_mx")` no existiría.
+/// El seeder es de la librería: sin `seeders.discover("kore_mx")` no existiría.
 #[laravel::test]
 async fn the_states_can_be_seeded_without_the_catalog(app: Application) -> laravel::Result<()> {
     app.command("db:seed mx_states").await.assert_successful();

@@ -1,10 +1,10 @@
-use ferrum_audit::{AuditServiceProvider, RememberCauser};
-use ferrum_backup::BackupServiceProvider;
-use ferrum_files::FilesServiceProvider;
-use ferrum_health::HealthServiceProvider;
-use ferrum_mx::MxProvider;
-use ferrum_tenancy::TenancyProvider;
-use ferrum_webhooks::WebhooksServiceProvider;
+use kore_audit::{AuditServiceProvider, RememberCauser};
+use kore_backup::BackupServiceProvider;
+use kore_files::FilesServiceProvider;
+use kore_health::HealthServiceProvider;
+use kore_mx::MxProvider;
+use kore_tenancy::TenancyProvider;
+use kore_webhooks::WebhooksServiceProvider;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::middleware::Throttle;
 use laravel::time::ToSpan;
@@ -37,7 +37,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_seeders(|seeders, _| {
-            seeders.discover("ferrum_mx");
+            seeders.discover("kore_mx");
         })
         .with_providers(|providers| {
             providers.add(ProductionGuard);
@@ -49,7 +49,7 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(MxProvider);
             providers.add(
                 FilesServiceProvider::new()
-                    .tenant(ferrum_tenancy::tenant_id)
+                    .tenant(kore_tenancy::tenant_id)
                     .thumbnails(AVATARS, [avatar_thumbnail()]),
             );
             providers.add(WebhooksServiceProvider::new(EVENTS));
@@ -62,7 +62,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>().remember_for(30.days());
-            auth.tokens().prefix("ferrum_");
+            auth.tokens().prefix("kore_");
         })
         .with_routing(|routing, config| {
             let config = config.clone();

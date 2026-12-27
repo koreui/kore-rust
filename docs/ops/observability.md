@@ -17,7 +17,7 @@ Con `SENTRY_DSN`, cada error que la aplicación reporta llega a Sentry con su tr
 
 ## Rendimiento
 
-Ferrum no tiene un panel como Pulse. Lo que Pulse muestra —peticiones, consultas, trabajos y llamadas lentas— ya lo exporta el framework como trazas de OpenTelemetry, con el recorrido completo de cada petición y sin escribir en la base de la aplicación:
+Kore Rust no tiene un panel como Pulse. Lo que Pulse muestra —peticiones, consultas, trabajos y llamadas lentas— ya lo exporta el framework como trazas de OpenTelemetry, con el recorrido completo de cada petición y sin escribir en la base de la aplicación:
 
 ```ini
 OTEL_EXPORTER_OTLP_ENDPOINT=http://colector:4318

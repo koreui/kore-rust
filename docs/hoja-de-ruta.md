@@ -14,6 +14,6 @@ Las funciones de kore-laravel están portadas. Queda lo que no se ha probado con
 ## Sin cubrir
 
 - Inquilinos con una base de datos cada uno: qué haría falta, en [`modules/tenancy.md`](modules/tenancy.md).
-- Envío de push: como en kore, el canal sólo deja una línea en el log.
+- Envío de push: como en kore-laravel, el canal sólo deja una línea en el log.
 - Compresión de WebP, GIF y AVIF.
 - Flujos sin test E2E: la lista está en `tests/e2e/FLUJOS.md`.

@@ -1,6 +1,6 @@
-//! Las dos portadas de Ferrum. Cómo se reconoce y se aísla a un inquilino lo prueba `ferrum-tenancy`.
+//! Las dos portadas de Kore Rust. Cómo se reconoce y se aísla a un inquilino lo prueba `kore-tenancy-rust`.
 
-use ferrum_tenancy::{Domain, Tenant};
+use kore_tenancy::{Domain, Tenant};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -45,7 +45,7 @@ async fn each_domain_has_its_own_landing_page(app: Application) -> laravel::Resu
             .component("Welcome");
     }
 
-    // Las pantallas de Ferrum responden en los dominios conocidos, y en ningún otro...
+    // Las pantallas de Kore Rust responden en los dominios conocidos, y en ningún otro...
     app.get("/login").header("host", "acme.test").await.assert_ok();
     for path in ["/", "/login"] {
         app.get(path).header("host", "nadie.test").await.assert_not_found();

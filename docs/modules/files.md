@@ -1,6 +1,6 @@
 # Files
 
-Guarda archivos por hueco (*slot*): subir otro al mismo hueco archiva el anterior como versión. Es la librería `ferrum-files`, cuyo README describe el contrato `FileStore`, los comandos y los límites. Aquí están el avatar, el borrado de los archivos de una cuenta, la carpeta del inquilino y el componente de subida.
+Guarda archivos por hueco (*slot*): subir otro al mismo hueco archiva el anterior como versión. Es la librería `kore-files-rust`, cuyo README describe el contrato `FileStore`, los comandos y los límites. Aquí están el avatar, el borrado de los archivos de una cuenta, la carpeta del inquilino y el componente de subida.
 
 ## Activación y variables
 
@@ -27,7 +27,7 @@ Las miniaturas, la compresión y la sincronización necesitan un trabajador de c
 ## Uso
 
 ```rust
-use ferrum_files::{FileOwner, FileSlot, FileStore, NewFile};
+use kore_files::{FileOwner, FileSlot, FileStore, NewFile};
 
 let slot = FileSlot::new("contrato").key("anio", "2026");
 let owner = FileOwner::new("customer", customer.id);
@@ -67,12 +67,12 @@ Se definen en `src/config/files.rs` y se registran por colección en `src/app.rs
 - `compression_status`: `pending`, `done`, `failed`, `skipped`. El original sólo se sustituye por uno más pequeño. Con la compresión apagada, `skipped`.
 - `sync_status`: `local`, `synced`, `failed`. La copia local se borra después de comprobar el tamaño de la remota y de actualizar la fila; si falla, se sigue sirviendo desde el disco de paso.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - **Tabla propia** en lugar de `spatie/laravel-medialibrary`: versión, vigencia y estados son columnas, no JSON.
-- **Subidas simultáneas**: un bloqueo por hueco y un índice único impiden dos versiones vigentes o dos números iguales. En kore podían coincidir.
+- **Subidas simultáneas**: un bloqueo por hueco y un índice único impiden dos versiones vigentes o dos números iguales. En kore-laravel podían coincidir.
 - **WebP, GIF y AVIF no se comprimen**: el crate `image` sólo escribe WebP sin pérdida, y recodificar una animación la reduce a un fotograma.
 - **HTML, SVG y XML se descargan** en vez de abrirse, porque podrían ejecutar scripts en el dominio de la aplicación.
 - La URL firmada incluye la fecha de modificación, para que el navegador no muestre la copia anterior a la compresión.
-- Los límites que en kore se editaban en `config/files.php` son variables de entorno.
-- Al borrar una cuenta, un listener borra sus archivos; en kore lo hacía el paquete.
+- Los límites que en kore-laravel se editaban en `config/files.php` son variables de entorno.
+- Al borrar una cuenta, un listener borra sus archivos; en kore-laravel lo hacía el paquete.

@@ -7,7 +7,7 @@ fn with_docs() -> Application {
 
 fn with_a_repository() -> Application {
     app::testing::configure()
-        .with_env("DOCS_REPOSITORY_URL", "https://github.com/acme/ferrum")
+        .with_env("DOCS_REPOSITORY_URL", "https://github.com/acme/kore-rust")
         .create()
 }
 
@@ -91,5 +91,5 @@ async fn the_landing_page_links_to_the_repository(app: Application) {
     app.get("/")
         .await
         .assert_inertia()
-        .equals("docs_url", "https://github.com/acme/ferrum/tree/main/docs");
+        .equals("docs_url", "https://github.com/acme/kore-rust/tree/main/docs");
 }

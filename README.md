@@ -1,4 +1,4 @@
-# Ferrum
+# Kore Rust
 
 Boilerplate de [Laravel Rust](https://laravel.com/rust/docs) con cuentas, permisos, API REST y módulos que se encienden por proyecto. Monolito modular con Inertia, React, TypeScript, Tailwind y PostgreSQL.
 

@@ -1,4 +1,4 @@
-use ferrum_webhooks::WebhookEndpoint;
+use kore_webhooks::WebhookEndpoint;
 use laravel::auth::policy;
 
 use crate::core::access::Permission;

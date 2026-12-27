@@ -32,7 +32,7 @@ fn branded() -> Application {
         ("PDF_SECONDARY_LOGO", "images/no-desplegado.png"),
         ("PDF_FOOTER_LINES", "  Razón Social S.A. de C.V.  || |RFC XAXX010101000"),
         ("PDF_WATERMARK", "COPIA NO CONTROLADA"),
-        ("GOTENBERG_USERNAME", "ferrum"),
+        ("GOTENBERG_USERNAME", "kore-rust"),
         ("GOTENBERG_PASSWORD", "secreto"),
     ])
 }
@@ -116,7 +116,7 @@ async fn the_preview_shows_the_sample_sheet(app: Application) {
         .assert_ok()
         .assert_see("Documento de ejemplo")
         .assert_see("Conceptos")
-        .assert_see("FERRUM-PDF-001")
+        .assert_see("KORE-PDF-001")
         .assert_see("class=\"hoja\"")
         .assert_dont_see("class=\"pie\"")
         .assert_dont_see("<img");
@@ -180,7 +180,7 @@ async fn the_download_converts_the_same_sheet(app: Application) {
     response
         .assert_ok()
         .assert_header("content-type", "application/pdf")
-        .assert_header("content-disposition", "inline; filename=\"ferrum-pdf-ejemplo.pdf\"");
+        .assert_header("content-disposition", "inline; filename=\"kore-rust-pdf-ejemplo.pdf\"");
     assert_eq!(response.bytes().as_ref(), b"%PDF-1.7 de mentira");
 
     http.assert_sent_count(1);

@@ -1,12 +1,12 @@
 # Tenancy
 
-Reconoce al inquilino por el dominio de la petición y aísla sus filas en una base compartida (single-db). Es la librería `ferrum-tenancy`, cuyo README describe las barreras y sus límites. Está apagado por defecto y, apagado, no añade rutas, middleware ni consultas.
+Reconoce al inquilino por el dominio de la petición y aísla sus filas en una base compartida (single-db). Es la librería `kore-tenancy-rust`, cuyo README describe las barreras y sus límites. Está apagado por defecto y, apagado, no añade rutas, middleware ni consultas.
 
 ## Activar
 
 ```bash
-ferrum tenancy:enable                        # escribe TENANCY_ENABLED=true en .env
-ferrum tenants:create "Acme" acme.example.com --plan=pro
+kore-rust tenancy:enable                        # escribe TENANCY_ENABLED=true en .env
+kore-rust tenants:create "Acme" acme.example.com --plan=pro
 ```
 
 Reinicia el servidor y la cola después de encenderlo. `tenancy:enable` está disponible siempre; `tenants:create`, sólo con el módulo encendido. El identificador admite `a-z`, `0-9`, `-` y `_`: va en claves de caché y en rutas de archivos.
@@ -26,9 +26,9 @@ Reinicia el servidor y la cola después de encenderlo. `tenancy:enable` está di
 
 Con el módulo encendido, esta comprobación sustituye a la de hosts de confianza de Laravel, que sólo admite el dominio de `APP_URL`.
 
-Se declaran en `src/routes/web.rs`: las de los inquilinos, dentro de `tenant_routes`, y las que sólo existen en los dominios centrales, dentro de `central_routes`. `/login`, `/users`, `/settings` y las demás pantallas de Ferrum no están en ninguno de los dos grupos y responden también en los dominios de inquilinos. Es lo mismo que hace stancl.
+Se declaran en `src/routes/web.rs`: las de los inquilinos, dentro de `tenant_routes`, y las que sólo existen en los dominios centrales, dentro de `central_routes`. `/login`, `/users`, `/settings` y las demás pantallas de Kore Rust no están en ninguno de los dos grupos y responden también en los dominios de inquilinos. Es lo mismo que hace stancl.
 
-`ferrum_tenancy::tenant_id()` y `tenant()` dan el inquilino en cualquier punto, menos dentro de `tokio::spawn`: usa `laravel::task::spawn`.
+`kore_tenancy::tenant_id()` y `tenant()` dan el inquilino en cualquier punto, menos dentro de `tokio::spawn`: usa `laravel::task::spawn`.
 
 ## Un modelo de inquilino
 
@@ -51,7 +51,7 @@ Se declaran en `src/routes/web.rs`: las de los inquilinos, dentro de `tenant_rou
 2. El modelo, en `src/models/`:
 
    ```rust
-   use ferrum_tenancy::{BelongsToTenant, TenantId, belongs_to_tenant};
+   use kore_tenancy::{BelongsToTenant, TenantId, belongs_to_tenant};
 
    #[model(hooks)]
    pub struct Order {
@@ -79,12 +79,12 @@ Una consulta sin filtrar la rechazan `TENANCY_GUARD` al ejecutarse y `tests/arch
 
 El 404 de una fila ajena por argumento de ruta (`order: Order`) queda en el log como error, porque la consulta no iba filtrada. Para evitarlo, recibe el id y usa `scoped()?.find_or_fail(id)`.
 
-Para trabajar con las filas de todos, `ferrum_tenancy::central(async { … })`. Los seeders, los comandos y los tests que toquen filas de inquilino sin tener uno lo necesitan. Un comando que recorre los inquilinos usa `ForTenants`, que le añade `--tenants`.
+Para trabajar con las filas de todos, `kore_tenancy::central(async { … })`. Los seeders, los comandos y los tests que toquen filas de inquilino sin tener uno lo necesitan. Un comando que recorre los inquilinos usa `ForTenants`, que le añade `--tenants`.
 
-## Qué es central en Ferrum
+## Qué es central en Kore Rust
 
 - `User`, `Media`, `Setting`, `Activity`, los webhooks y los demás modelos: un usuario lo es de toda la instalación y puede entrar por el dominio de cualquier inquilino. Las policies no miran el inquilino; si el proyecto necesita pertenencia, añade una tabla `tenant_user` y compruébala en un middleware dentro de `tenant_routes`.
-- Los ajustes y los códigos postales, también en caché. Para una clave con datos de un inquilino usa `ferrum_tenancy::cache_key`; no es automático.
+- Los ajustes y los códigos postales, también en caché. Para una clave con datos de un inquilino usa `kore_tenancy::cache_key`; no es automático.
 - Los archivos: lo que se sube desde un inquilino se guarda bajo `tenants/{id}/`, y `media.tenant_id` recuerda la carpeta.
 
 ## Por qué no hay RLS de PostgreSQL

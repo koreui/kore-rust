@@ -1,5 +1,5 @@
 # Producción en un servidor: docs/ops/deployment.md. Lee POSTGRES_PASSWORD y REDIS_PASSWORD de .env.
-name: ferrum-prod
+name: kore-rust-prod
 
 x-logging: &logging
     driver: json-file
@@ -8,7 +8,7 @@ x-logging: &logging
         max-file: '5'
 
 x-app: &app
-    image: ferrum:${FERRUM_VERSION:-latest}
+    image: kore-rust:${KORE_VERSION:-latest}
     restart: unless-stopped
     logging: *logging
     init: true
@@ -18,7 +18,7 @@ x-app: &app
         APP_ENV: production
         APP_DEBUG: 'false'
         DB_CONNECTION: postgres
-        DATABASE_URL: postgres://ferrum:${POSTGRES_PASSWORD:?Falta en .env}@postgres:5432/ferrum
+        DATABASE_URL: postgres://kore_rust:${POSTGRES_PASSWORD:?Falta en .env}@postgres:5432/kore-rust
         REDIS_URL: redis://:${REDIS_PASSWORD:?Falta en .env}@redis:6379
         CACHE_STORE: redis
         SESSION_DRIVER: redis
@@ -101,14 +101,14 @@ services:
         logging: *logging
         shm_size: 128m
         environment:
-            POSTGRES_USER: ferrum
+            POSTGRES_USER: kore_rust
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta en .env}
-            POSTGRES_DB: ferrum
+            POSTGRES_DB: kore_rust
         volumes:
             - postgres:/var/lib/postgresql/data
         healthcheck:
             # Por TCP: durante la inicialización, el servidor temporal sólo escucha en el socket.
-            test: [CMD, pg_isready, -h, 127.0.0.1, -U, ferrum]
+            test: [CMD, pg_isready, -h, 127.0.0.1, -U, kore_rust]
             interval: 5s
             timeout: 3s
             retries: 20

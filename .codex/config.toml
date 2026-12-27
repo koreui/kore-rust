@@ -1,5 +1,5 @@
 # El equivalente de .mcp.json para Codex: si cambias uno, cambia el otro.
-[mcp_servers.ferrum]
+[mcp_servers.kore-rust]
 command = "cargo"
 args = ["run", "--quiet", "--", "mcp"]
 # La primera compilación tarda.

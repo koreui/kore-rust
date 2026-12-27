@@ -66,9 +66,9 @@ Un aviso ajeno responde 404.
 
 `notifications:prune [--days=N] [--dry-run]`, cada día a las 04:45, borra los leídos hace más de N días. Los no leídos no caducan.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - Las categorías son un enum y no un archivo de configuración: una mal escrita no compila.
-- El correo y el push van por la cola; kore los manda dentro de la petición.
+- El correo y el push van por la cola; kore-laravel los manda dentro de la petición.
 - La tabla `notifications` tiene columnas propias (`user_id`, `category`, `title`...) en lugar del JSON polimórfico de Laravel, y el filtro por categoría no busca dentro de un JSON.
 - Los filtros de la página se llaman como los de la API (`category`, `unread`), no `categoria` y `sin_leer`.

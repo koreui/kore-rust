@@ -192,7 +192,12 @@ mod tests {
     use super::*;
 
     fn html(source: &str) -> String {
-        render(source, "architecture/overview", Some("https://github.com/acme/ferrum")).html
+        render(
+            source,
+            "architecture/overview",
+            Some("https://github.com/acme/kore-rust"),
+        )
+        .html
     }
 
     #[test]
@@ -266,7 +271,7 @@ mod tests {
         );
 
         assert!(html.contains(r#"href="/docs/architecture/rules#r5""#));
-        assert!(html.contains(r#"href="https://github.com/acme/ferrum/blob/main/CHANGELOG.md""#));
+        assert!(html.contains(r#"href="https://github.com/acme/kore-rust/blob/main/CHANGELOG.md""#));
         assert!(html.contains(r#"href="https://laravel.com""#));
         assert!(html.contains("<code>[a](b.md)</code>"));
         assert!(html.contains("[c](d.md)"));

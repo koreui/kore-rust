@@ -486,5 +486,5 @@ fn agents_share_skills_and_instructions() {
 /// `scoped()` y `in_tenant()` en `src`. `TENANCY_GUARD` hace lo mismo en ejecución.
 #[test]
 fn tenant_models_are_only_queried_through_their_scope() {
-    ferrum_tenancy::testing::assert_scoped("src");
+    kore_tenancy::testing::assert_scoped("src");
 }

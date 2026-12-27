@@ -23,8 +23,8 @@ test.describe('Ajustes', () => {
         await settings.goto();
         await settings.restoreOrganization.click();
         await expect(settings.toast('El ajuste volvió a su valor por defecto.')).toBeVisible();
-        await expect(settings.organization).toHaveValue('Ferrum');
-        await expect(settings.brand('Ferrum')).toBeVisible();
+        await expect(settings.organization).toHaveValue('Kore');
+        await expect(settings.brand('Kore')).toBeVisible();
     });
 
     test('el servidor rechaza un nombre demasiado largo', async ({ page }) => {

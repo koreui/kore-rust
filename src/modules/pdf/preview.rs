@@ -51,8 +51,8 @@ fn authorize(user: &User) -> laravel::Result<()> {
 
 fn options(copy: &Copy) -> PdfOptions {
     PdfOptions {
-        filename: "ferrum-pdf-ejemplo.pdf".to_owned(),
-        document_code: Some("FERRUM-PDF-001".to_owned()),
+        filename: "kore-rust-pdf-ejemplo.pdf".to_owned(),
+        document_code: Some("KORE-PDF-001".to_owned()),
         watermark: copy.watermark,
         ..PdfOptions::default()
     }
@@ -62,7 +62,7 @@ async fn sample() -> laravel::Result<Value> {
     Ok(json!({
         "title": lang::get!("Documento de ejemplo"),
         "fields": [
-            [lang::get!("Folio"), "FERRUM-2026-000123"],
+            [lang::get!("Folio"), "KORE-2026-000123"],
             [lang::get!("Fecha"), laravel::now().strftime("%Y-%m-%d").to_string()],
             [lang::get!("Emitido por"), organization().await?.display_name()],
             [lang::get!("Formato"), configured_format(&pdf())],

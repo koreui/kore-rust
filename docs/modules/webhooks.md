@@ -1,6 +1,6 @@
 # Webhooks
 
-Avisa por HTTP a otros sistemas de lo que ocurre aquí, y verifica los avisos que llegan firmados. El envío, la firma, los reintentos y la protección SSRF son de la librería `ferrum-webhooks`, cuyo README describe la petición, los estados y la recepción. Aquí están el catálogo de eventos, la pantalla de administración y el aviso de los tokens de API.
+Avisa por HTTP a otros sistemas de lo que ocurre aquí, y verifica los avisos que llegan firmados. El envío, la firma, los reintentos y la protección SSRF son de la librería `kore-webhooks-rust`, cuyo README describe la petición, los estados y la recepción. Aquí están el catálogo de eventos, la pantalla de administración y el aviso de los tokens de API.
 
 ## Activar
 
@@ -49,12 +49,12 @@ Todo bajo `/webhooks`, con sesión, correo verificado y `webhooks.manage`: lista
 ## Recibir webhooks
 
 ```rust
-route.post("/hooks/orders", orders::hook).middleware(ferrum_webhooks::webhook_signed);
+route.post("/hooks/orders", orders::hook).middleware(kore_webhooks::webhook_signed);
 ```
 
-Responde 404 sin secreto y 401 si la firma falta, no corresponde al cuerpo exacto o está fuera de la ventana. No recuerda entregas ya vistas. Para guardarlas y procesar cada una sólo una vez, declara el emisor en `src/app.rs` con `WebhooksServiceProvider::receive_from` y monta `ferrum_webhooks::receive`: lo explica el README de la librería.
+Responde 404 sin secreto y 401 si la firma falta, no corresponde al cuerpo exacto o está fuera de la ventana. No recuerda entregas ya vistas. Para guardarlas y procesar cada una sólo una vez, declara el emisor en `src/app.rs` con `WebhooksServiceProvider::receive_from` y monta `kore_webhooks::receive`: lo explica el README de la librería.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - La comprobación del destino se repite en la propia conexión, por lo que cambiar el DNS después de guardar no la evita.
 - Cada entrega se reserva antes de enviarse para que la cola y `webhooks:dispatch` no la manden dos veces a la vez. Si el proceso muere a medias, se reintenta a los 5 minutos.

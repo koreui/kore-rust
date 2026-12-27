@@ -1,5 +1,5 @@
 [package]
-name = "ferrum"
+name = "kore-rust"
 description = "Boilerplate de Laravel Rust: monolito modular con autenticación, permisos y API"
 version = "0.1.0"
 edition = "2024"
@@ -13,13 +13,13 @@ name = "app"
 [dependencies]
 async-trait = "0.1"
 base64 = "0.23.1"
-ferrum-audit = { path = "../ferrum-libs/crates/ferrum-audit" }
-ferrum-backup = { path = "../ferrum-libs/crates/ferrum-backup" }
-ferrum-files = { path = "../ferrum-libs/crates/ferrum-files" }
-ferrum-health = { path = "../ferrum-libs/crates/ferrum-health" }
-ferrum-mx = { path = "../ferrum-libs/crates/ferrum-mx" }
-ferrum-tenancy = { path = "../ferrum-libs/crates/ferrum-tenancy" }
-ferrum-webhooks = { path = "../ferrum-libs/crates/ferrum-webhooks" }
+kore-audit-rust = { path = "../kore-rust-libs/crates/kore-audit-rust" }
+kore-backup-rust = { path = "../kore-rust-libs/crates/kore-backup-rust" }
+kore-files-rust = { path = "../kore-rust-libs/crates/kore-files-rust" }
+kore-health-rust = { path = "../kore-rust-libs/crates/kore-health-rust" }
+kore-mx-rust = { path = "../kore-rust-libs/crates/kore-mx-rust" }
+kore-tenancy-rust = { path = "../kore-rust-libs/crates/kore-tenancy-rust" }
+kore-webhooks-rust = { path = "../kore-rust-libs/crates/kore-webhooks-rust" }
 laravel-rust = { version = "0.7", features = ["database-postgres", "opentelemetry", "redis", "s3", "sqs"] }
 hmac = "0.13"
 mimalloc = "0.1"
@@ -40,7 +40,7 @@ webauthn-rs = { version = "0.6.3", default-features = false, features = [
 ] }
 
 [dev-dependencies]
-ferrum-tenancy = { path = "../ferrum-libs/crates/ferrum-tenancy", features = ["testing"] }
+kore-tenancy-rust = { path = "../kore-rust-libs/crates/kore-tenancy-rust", features = ["testing"] }
 p256 = "0.14"
 regex = "1.13.2"
 rmcp = { version = "3.17.0", default-features = false, features = ["client"] }

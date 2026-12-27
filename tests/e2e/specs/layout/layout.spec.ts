@@ -8,7 +8,7 @@ test('las pantallas de acceso llevan al inicio y dejan cambiar el tema', async (
     await dark.click();
     await expect(dark).toHaveAttribute('aria-pressed', 'true');
 
-    await page.getByRole('banner').getByRole('link', { name: 'Ferrum' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Kore' }).click();
     await expect(page).toHaveURL(/:\d+\/$/);
     // El tema es del navegador, no de la pantalla...
     await expect(dark).toHaveAttribute('aria-pressed', 'true');

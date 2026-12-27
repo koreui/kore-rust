@@ -1,4 +1,4 @@
-use ferrum_health::CheckResult;
+use kore_health::CheckResult;
 use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
@@ -18,7 +18,7 @@ pub async fn show(auth: Auth<User>, freshness: Query<Freshness>) -> laravel::Res
     let results = if freshness.fresh.is_some() {
         refresh().await?
     } else {
-        ferrum_health::latest().await?
+        kore_health::latest().await?
     };
 
     Ok(inertia::render(
@@ -32,7 +32,7 @@ pub async fn show(auth: Auth<User>, freshness: Query<Freshness>) -> laravel::Res
 
 /// Se enseñan aunque no se hayan podido guardar.
 async fn refresh() -> laravel::Result<Vec<CheckResult>> {
-    let report = ferrum_health::refresh().await?;
+    let report = kore_health::refresh().await?;
 
     if let Some(error) = report.not_stored {
         laravel::report(error);

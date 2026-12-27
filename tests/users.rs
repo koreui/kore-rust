@@ -3,7 +3,7 @@ use app::core::account::AccountStatus;
 use app::models::User;
 use app::modules::auth::events::AccountActivated;
 use app::modules::users::events::{UserCreated, UserDeleted, UserUpdated};
-use ferrum_audit::Activity;
+use kore_audit::Activity;
 use laravel::event;
 use laravel::model::update;
 use laravel::testing::prelude::*;

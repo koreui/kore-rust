@@ -143,7 +143,12 @@ mod tests {
     #[test]
     fn known_environments_with_a_test_database_are_allowed() {
         for environment in ENVIRONMENTS {
-            for database in ["ferrum_e2e", "ferrum_testing", "FERRUM_E2E", "test?sslmode=disable"] {
+            for database in [
+                "kore_rust_e2e",
+                "kore_rust_testing",
+                "KORE_RUST_E2E",
+                "test?sslmode=disable",
+            ] {
                 let url = format!("postgres://app:secret@db.internal:5432/{database}");
 
                 assert_eq!(closed(environment, &url), Vec::<String>::new(), "{environment} {url}");
@@ -154,7 +159,7 @@ mod tests {
     #[test]
     fn any_other_environment_is_refused() {
         for environment in ["production", "staging", "preview", "Local", ""] {
-            let closed = closed(environment, "postgres://app@db/ferrum_e2e");
+            let closed = closed(environment, "postgres://app@db/kore_rust_e2e");
 
             assert_eq!(closed.len(), 1, "{environment}");
             assert!(closed[0].contains(&format!("«{environment}»")), "{closed:?}");
@@ -164,10 +169,10 @@ mod tests {
     #[test]
     fn only_the_name_of_the_database_counts() {
         for url in [
-            "postgres://app@db/ferrum",
-            "postgres://test:test@test.internal/ferrum",
-            "postgres://app@db/ferrum?application_name=e2e",
-            "postgres://app@db/ferrum_e2e?dbname=ferrum",
+            "postgres://app@db/kore_rust",
+            "postgres://test:test@test.internal/kore_rust",
+            "postgres://app@db/kore_rust?application_name=e2e",
+            "postgres://app@db/kore_rust_e2e?dbname=kore_rust",
             "postgres://app@test",
             "postgres://app@db/",
             "",
@@ -179,9 +184,9 @@ mod tests {
     #[test]
     fn a_replica_or_writer_elsewhere_is_refused() {
         for write in [true, false] {
-            let mut database = connected_to("postgres://app@db/ferrum_e2e");
+            let mut database = connected_to("postgres://app@db/kore_rust_e2e");
             let connection = database.connections.values_mut().next().expect("the connection");
-            let endpoint = Some(Endpoint::new("postgres://app@db/ferrum"));
+            let endpoint = Some(Endpoint::new("postgres://app@db/kore_rust"));
 
             if write {
                 connection.write = endpoint;
@@ -195,6 +200,6 @@ mod tests {
 
     #[test]
     fn every_closed_lock_is_named() {
-        assert_eq!(closed("production", "postgres://app@db/ferrum").len(), 2);
+        assert_eq!(closed("production", "postgres://app@db/kore_rust").len(), 2);
     }
 }

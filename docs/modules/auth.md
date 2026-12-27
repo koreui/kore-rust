@@ -60,7 +60,7 @@ Seis dígitos, un solo uso, 2 minutos, y sólo en el navegador (IP y `User-Agent
 
 ## Passkeys
 
-Las firmas las comprueba `webauthn-rs` (MPL-2.0, sin OpenSSL); en el navegador se usa `@laravel/passkeys`, el cliente oficial, y por eso las URL y las respuestas son las de kore. `webauthn.rs` decide el dominio y el identificador del usuario; `passkeys.rs`, el resto.
+Las firmas las comprueba `webauthn-rs` (MPL-2.0, sin OpenSSL); en el navegador se usa `@laravel/passkeys`, el cliente oficial, y por eso las URL y las respuestas son las de kore-laravel. `webauthn.rs` decide el dominio y el identificador del usuario; `passkeys.rs`, el resto.
 
 - El dominio y el origen salen de `APP_URL`. Tiene que ser un dominio (`localhost` vale, `127.0.0.1` no) y coincidir con el que se abre en el navegador; cambiarlo inutiliza las passkeys.
 - Cada reto vive en la sesión y se borra al responderlo.
@@ -86,9 +86,9 @@ La comprobación va en los grupos `web` y `api`, y una ruta nueva nace cerrada: 
 
 `invitations:prune [--days=90] [--dry-run]` borra los códigos caducados hace más de 90 días, cada noche a las 04:45. Los que no caducan se conservan.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
-| Kore | Ferrum | Motivo |
+| kore-laravel | Kore Rust | Motivo |
 | --- | --- | --- |
 | El código por correo entra sin pedir el 2FA | Lleva al reto | El correo es un solo factor |
 | El código se guarda en claro | Cifrado con `APP_KEY` | Una copia de la base no debe servir para entrar |
@@ -99,7 +99,7 @@ La comprobación va en los grupos `web` y `api`, y una ruta nueva nace cerrada: 
 | Con el 2FA apagado no existe la ruta del reto | `GET /two-factor-challenge` responde 404 | El framework no arranca sin esa página |
 | El selector no se registra fuera de local | Se registra y responde 404 | Al componer las rutas aún no hay `laravel::config()` |
 | `kore:regenerate-permissions` | No existe | Los permisos salen de los enums `Role` y `Permission`: no hay tablas que sincronizar |
-| Sin pantallas de perfil ni de 2FA | Las tiene | Kore sólo publicaba los endpoints |
+| Sin pantallas de perfil ni de 2FA | Las tiene | kore-laravel sólo publicaba los endpoints |
 | El login social vincula por correo sin mirar si está verificado, y no pide el 2FA | Exige correo verificado y pide el 2FA | Con un correo sin verificar se podría entrar en la cuenta de otro |
 | El login social no guarda el proveedor | `users.provider` y `provider_id` | Quien cambia de correo en Google sigue entrando en su cuenta |
 | Con las invitaciones apagadas no existe `invitations:prune` | Existe y falla con un aviso | Los comandos se registran al compilar |

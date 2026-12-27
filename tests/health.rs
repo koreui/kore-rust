@@ -1,6 +1,6 @@
 use app::core::access::Role;
 use app::models::User;
-use ferrum_health::{HealthCheckResult, HealthStatus};
+use kore_health::{HealthCheckResult, HealthStatus};
 use laravel::storage;
 use laravel::testing::prelude::*;
 

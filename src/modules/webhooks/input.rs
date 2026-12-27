@@ -1,5 +1,5 @@
-use ferrum_webhooks::endpoints::EndpointData;
-use ferrum_webhooks::{KnownEvent, PublicEndpoint};
+use kore_webhooks::endpoints::EndpointData;
+use kore_webhooks::{KnownEvent, PublicEndpoint};
 
 use super::policy::WebhookEndpointPolicy;
 

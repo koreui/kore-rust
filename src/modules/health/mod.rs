@@ -1,10 +1,10 @@
 //! La página `/health` y la comprobación de las copias. Lo demás, también `/health/json`, es de
-//! `ferrum-health`.
+//! `kore-health-rust`.
 
 mod backups;
 mod pages;
 
-use ferrum_health::RegistersHealthChecks as _;
+use kore_health::RegistersHealthChecks as _;
 use laravel::auth::Authenticate;
 use laravel::container::Registrar;
 use laravel::prelude::*;

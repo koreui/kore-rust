@@ -1,4 +1,4 @@
-use ferrum_webhooks::{
+use kore_webhooks::{
     DeliveryStatus, RetryOutcome, WebhookDelivery, WebhookEndpoint, endpoints as actions, event_choices,
     retry_delivery as requeue,
 };

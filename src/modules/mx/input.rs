@@ -1,4 +1,4 @@
-use ferrum_mx::MAX_AMOUNT;
+use kore_mx::MAX_AMOUNT;
 use laravel::lang;
 use laravel::numeric::Decimal;
 use laravel::validation::{InvalidInput, Rule, Rules};

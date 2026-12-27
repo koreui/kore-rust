@@ -1,4 +1,4 @@
-# Documentación de Ferrum
+# Documentación de Kore Rust
 
 ## Arquitectura
 
@@ -34,4 +34,4 @@
 - [Decisiones](decisiones.md): qué cambia respecto a kore-laravel y por qué.
 - [Hoja de ruta](hoja-de-ruta.md): qué falta y en qué orden.
 
-Cada módulo tiene su documento en `docs/modules/`: qué hace, cómo se enciende y en qué se aparta de kore.
+Cada módulo tiene su documento en `docs/modules/`: qué hace, cómo se enciende y en qué se aparta de kore-laravel.

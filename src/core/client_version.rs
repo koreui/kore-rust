@@ -10,7 +10,7 @@ use crate::config::devices::Devices;
 use crate::config::toggles::toggles;
 use crate::core::errors::UpgradeRequired;
 
-/// Equivale al alias `devices.version` de kore. Quien no manda `X-App-Version` pasa: un cliente web
+/// Equivale al alias `devices.version` de kore-laravel. Quien no manda `X-App-Version` pasa: un cliente web
 /// no se actualiza por una tienda. Con `DEVICES_ENABLED=false` pasan todos.
 #[middleware]
 pub async fn minimum_client_version(request: Request, next: Next) -> laravel::Result<Response> {

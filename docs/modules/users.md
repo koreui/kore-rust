@@ -39,10 +39,10 @@ Con `AUTH_INVITATIONS`, la edición muestra el estado y permite activar o suspen
 
 Cada alta, cambio y borrado de `User` deja una fila en `activity_log` con lo que cambió (`attributes` y `old`) y quién lo hizo, dentro de la misma transacción. Sólo se guardan `name`, `email`, `account_status`, `role` y los permisos directos (`permissions`); un cambio que no toca ninguno no se registra.
 
-Es la librería `ferrum-audit`. Para auditar otro modelo, declara sus columnas en el `listeners.rs` de su módulo:
+Es la librería `kore-audit-rust`. Para auditar otro modelo, declara sus columnas en el `listeners.rs` de su módulo:
 
 ```rust
-ferrum_audit::audited!(Order as "Order", only: [status, total]);
+kore_audit::audited!(Order as "Order", only: [status, total]);
 ```
 
 | Variable | Por defecto | Qué hace |
@@ -50,9 +50,9 @@ ferrum_audit::audited!(Order as "Order", only: [status, total]);
 | `AUDIT_ENABLED` | `true` | Apagada no se registra nada |
 | `AUDIT_RETENTION_DAYS` | `365` | Días que conserva `activitylog:clean`, que la agenda lanza a diario |
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
-| Kore | Ferrum | Motivo |
+| kore-laravel | Kore Rust | Motivo |
 | --- | --- | --- |
 | Los permisos del rol se marcan al elegirlo y se pueden desmarcar | Salen marcados y bloqueados | Desmarcarlos no los quitaba: el rol los sigue dando |
 | La matriz deja marcar permisos que el actor no tiene | Salen bloqueados | El servidor los iba a rechazar |

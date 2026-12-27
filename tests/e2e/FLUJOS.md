@@ -1,6 +1,6 @@
 # Flujos
 
-Qué se puede hacer en Ferrum y qué spec de `specs/` lo prueba. Apunta aquí un flujo antes de escribir su spec. Una pantalla nueva se añade a `fixtures/access-map.ts`, que prueba su acceso y su carga con cada perfil.
+Qué se puede hacer en Kore Rust y qué spec de `specs/` lo prueba. Apunta aquí un flujo antes de escribir su spec. Una pantalla nueva se añade a `fixtures/access-map.ts`, que prueba su acceso y su carga con cada perfil.
 
 Lo marcado con «—» no tiene E2E; se dice dónde se prueba, si es en otro sitio.
 

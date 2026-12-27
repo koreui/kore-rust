@@ -1,16 +1,16 @@
 # Actualizar un proyecto derivado
 
-Una sola vez, conecta Ferrum como remoto:
+Una sola vez, conecta Kore Rust como remoto:
 
 ```bash
-git remote add ferrum <url-del-repositorio>
+git remote add kore-rust <url-del-repositorio>
 ```
 
 Para traer una versión:
 
 ```bash
-git fetch ferrum --tags
-git switch -c actualiza-ferrum
+git fetch kore-rust --tags
+git switch -c actualiza-kore-rust
 git merge vX.Y.Z
 ```
 
@@ -23,19 +23,19 @@ Lee antes la nota de migración de cada versión intermedia en `CHANGELOG.md`.
 | `src/core/access.rs` | Tus permisos y los nuevos |
 | `src/modules/mod.rs`, `resources/js/lib/navigation.ts` | Las dos listas |
 | `lang/en.json` | Las dos, en orden alfabético |
-| `Cargo.lock` | El de Ferrum, y después `cargo build` |
-| `package-lock.json` | El de Ferrum, y después `npm install` |
+| `Cargo.lock` | El de Kore Rust, y después `cargo build` |
+| `package-lock.json` | El de Kore Rust, y después `npm install` |
 | `CHANGELOG.md`, `README.md` | Los tuyos |
 
 ## Migraciones
 
-Sólo van hacia delante. No edites una que ya se ejecutó ni cambies su nombre: escribe otra. Una migración de Ferrum con fecha anterior a las tuyas también se ejecuta, porque se mira cuáles faltan y no la última.
+Sólo van hacia delante. No edites una que ya se ejecutó ni cambies su nombre: escribe otra. Una migración de Kore Rust con fecha anterior a las tuyas también se ejecuta, porque se mira cuáles faltan y no la última.
 
 Copia la base antes de desplegar (`backup:run`); es la única forma de volver atrás.
 
 ## Librerías
 
-Una parte de Ferrum está en [librerías](../architecture/overview.md#librerías). Sus migraciones se llaman igual que las que había en `database/migrations/`, así que una base ya migrada sólo ejecuta las nuevas. Si un proyecto derivado cambió el código que ahora está en una librería, ese cambio no se conserva al fusionar: llévalo a la librería.
+Una parte de Kore Rust está en [librerías](../architecture/overview.md#librerías). Sus migraciones se llaman igual que las que había en `database/migrations/`, así que una base ya migrada sólo ejecuta las nuevas. Si un proyecto derivado cambió el código que ahora está en una librería, ese cambio no se conserva al fusionar: llévalo a la librería.
 
 Antes de desplegar la versión que las estrena, deja que los workers vacíen la cola. Los trabajos han cambiado de nombre, y uno encolado con el anterior acabaría en `failed_jobs`:
 
@@ -53,6 +53,6 @@ docker compose -f compose.prod.yaml exec app mkdir -p storage/app/public storage
 
 Después de desplegar, con `FILES_ENABLED`, ejecuta `files:thumbnails` para generar las miniaturas de los avatares que ya había. Hasta entonces se muestra el original.
 
-## De vuelta a Ferrum
+## De vuelta a Kore Rust
 
-Un arreglo que sirve a todos se lleva a Ferrum sin nombres de tu dominio, con su test y su entrada en el CHANGELOG, y vuelve en la siguiente versión.
+Un arreglo que sirve a todos se lleva a Kore Rust sin nombres de tu dominio, con su test y su entrada en el CHANGELOG, y vuelve en la siguiente versión.

@@ -6,7 +6,7 @@ test.describe('Documentación', () => {
         const docs = new DocsPage(page);
 
         await docs.goto();
-        await expect(page).toHaveTitle('Documentación de Ferrum');
+        await expect(page).toHaveTitle('Documentación de Kore Rust');
         await docs.document.getByRole('link', { name: 'Decisiones' }).click();
 
         await expect(page).toHaveURL(/\/docs\/decisiones$/);
@@ -23,7 +23,7 @@ test.describe('Documentación', () => {
         await expect(docs.document.getByRole('table').first()).toBeVisible();
 
         await docs.backToIndex.click();
-        await expect(docs.heading).toHaveText('Documentación de Ferrum');
+        await expect(docs.heading).toHaveText('Documentación de Kore Rust');
     });
 
     test('el índice lateral salta a la sección', async ({ page }) => {
@@ -54,7 +54,7 @@ test.describe('Documentación', () => {
 
         await expect(docs.source).toHaveAttribute(
             'href',
-            'https://github.com/acme/ferrum/blob/main/docs/modules/webhooks.md',
+            'https://github.com/acme/kore-rust/blob/main/docs/modules/webhooks.md',
         );
     });
 

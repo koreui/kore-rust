@@ -112,7 +112,7 @@ pub async fn audit_log(request: Request, next: Next) -> Response {
         method,
         path,
         route,
-        user_id = ferrum_audit::causer_id(),
+        user_id = kore_audit::causer_id(),
         ip,
         status = response.status().as_u16(),
         duration_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),

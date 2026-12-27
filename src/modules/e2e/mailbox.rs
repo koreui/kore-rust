@@ -123,12 +123,11 @@ mod tests {
 
     #[test]
     fn links_keep_their_order_without_repeating() {
-        let text =
-            "Entra en <https://ferrum.test/a?b=1&c=2> o (http://localhost:8010/x).\nhttps://ferrum.test/a?b=1&c=2";
+        let text = "Entra en <https://kore-rust.test/a?b=1&c=2> o (http://localhost:8010/x).\nhttps://kore-rust.test/a?b=1&c=2";
 
         assert_eq!(
             links_in(text),
-            ["https://ferrum.test/a?b=1&c=2", "http://localhost:8010/x"]
+            ["https://kore-rust.test/a?b=1&c=2", "http://localhost:8010/x"]
         );
     }
 }

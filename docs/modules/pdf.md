@@ -49,8 +49,8 @@ Requieren sesión y rol administrador o superadministrador:
 
 `?watermark=1` añade la marca de agua. La paginación de la vista previa es aproximada.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - Se llama a Gotenberg por HTTP, sin `spatie/laravel-pdf`.
 - El código del documento y la marca de agua se piden en `PdfOptions`; la marca la añade el módulo.
-- Las líneas del pie y los márgenes, que en kore se editaban en `config/kore-pdf.php`, son variables de entorno.
+- Las líneas del pie y los márgenes, que en kore-laravel se editaban en `config/kore-pdf.php`, son variables de entorno.

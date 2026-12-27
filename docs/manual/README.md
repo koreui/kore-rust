@@ -10,7 +10,7 @@ npm run manual:pdf              # sólo el PDF, con las guías que ya hay
 
 En esta carpeta quedan `NN-tema.md`, `images/`, `manual.html` y `manual.pdf`. Sólo se versiona este archivo. En GitHub, el workflow **Manual** los genera a petición y los deja como artefacto.
 
-Usa el entorno, la base y el puerto de la suite E2E ([`../modules/e2e.md`](../modules/e2e.md)): borra `ferrum_e2e` y no puede correr a la vez que ella. El PDF lo imprime el Chromium de Playwright, así que no hace falta Gotenberg.
+Usa el entorno, la base y el puerto de la suite E2E ([`../modules/e2e.md`](../modules/e2e.md)): borra `kore_rust_e2e` y no puede correr a la vez que ella. El PDF lo imprime el Chromium de Playwright, así que no hace falta Gotenberg.
 
 ## Guías
 

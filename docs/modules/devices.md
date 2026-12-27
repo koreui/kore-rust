@@ -49,8 +49,8 @@ El orden es el de `version_compare()` de PHP, no semver: `2.0` es menor que `2.0
 
 `devices:cleanup [--dry-run]`, cada día a las 04:00: revoca los abandonados, borra los tokens de los revocados y los caducados de cualquier dispositivo, y purga los revocados que cumplieron su plazo.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
-- Renovar el token conserva el dispositivo. En kore queda revocado, porque la renovación emite el token nuevo sin `device_id` y retira el anterior.
+- Renovar el token conserva el dispositivo. En kore-laravel queda revocado, porque la renovación emite el token nuevo sin `device_id` y retira el anterior.
 - El middleware es una función, no el alias `devices.version`.
 - Los plazos y las plataformas también se cambian por variable de entorno.

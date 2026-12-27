@@ -1,4 +1,4 @@
-use ferrum_files::Thumbnail;
+use kore_files::Thumbnail;
 
 /// La colección de las fotos de perfil.
 pub const AVATARS: &str = "avatar";

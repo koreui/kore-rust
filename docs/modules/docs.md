@@ -21,7 +21,7 @@ Sirve los Markdown de `docs/` en la propia aplicación.
 
 La ruta sólo admite letras, números, `_`, `-` y `/`, y el archivo ya resuelto tiene que seguir dentro de `docs/`, de modo que un enlace simbólico tampoco saca nada de la carpeta. La imagen de Docker copia `docs/`.
 
-## Diferencias con kore
+## Diferencias con kore-laravel
 
 - Los enlaces se reescriben sobre el documento ya analizado, no con expresiones regulares: los que están escritos dentro de código no se tocan.
 - La dirección del repositorio es una variable y no una constante.
