@@ -1,3 +1,4 @@
+use ferrum_tenancy::TenancyProvider;
 use ferrum_webhooks::WebhooksServiceProvider;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::middleware::Throttle;
@@ -18,7 +19,6 @@ use crate::core::{api, audit, errors};
 use crate::models::User;
 use crate::modules::auth::{require_active_account, require_active_api_account};
 use crate::modules::backup::BackupProvider;
-use crate::modules::tenancy::TenancyProvider;
 use crate::{config, modules, routes};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -49,14 +49,13 @@ pub fn configure() -> ApplicationBuilder {
             auth.tokens().prefix("ferrum_");
         })
         .with_routing(|routing, config| {
-            let web = config.section::<Toggles>().clone();
-            let api = web.clone();
-            let api_config = config.section::<Api>().clone();
+            let config = config.clone();
+            let api = config.section::<Toggles>().clone();
 
             routing
                 .web(move |route| {
-                    routes::api_docs::routes(route, &web, &api_config);
-                    routes::web::routes(route, &web);
+                    routes::api_docs::routes(route, config.section(), config.section());
+                    routes::web::routes(route, &config);
                 })
                 .api(move |route| routes::api::routes(route, &api))
                 .health("/up");

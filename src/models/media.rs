@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use ferrum_tenancy::path_of;
 use laravel::db::Json;
 use laravel::model::model;
 use laravel::prelude::*;
@@ -7,7 +8,6 @@ use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
 use crate::core::contracts::files::{CompressionStatus, StoredFile, SyncStatus};
-use crate::core::tenancy::path_of;
 
 /// Una versión de un archivo. No tiene policy propia: decide la de su dueño.
 #[model(table = "media")]

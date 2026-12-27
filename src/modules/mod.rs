@@ -47,7 +47,6 @@ pub fn web_routes(route: &mut Router, toggles: &Toggles) {
     notifications::web_routes(route, toggles);
     pdf::web_routes(route, toggles);
     platform::web_routes(route, toggles);
-    tenancy::web_routes(route, toggles);
     webhooks::web_routes(route, toggles);
 }
 
@@ -62,7 +61,6 @@ pub fn api_routes(route: &mut Router, toggles: &Toggles) {
     notifications::api_routes(route, toggles);
     pdf::api_routes(route, toggles);
     platform::api_routes(route, toggles);
-    tenancy::api_routes(route, toggles);
     webhooks::api_routes(route, toggles);
 }
 
@@ -97,7 +95,6 @@ pub fn schedule(schedule: &mut Schedule, toggles: &Toggles) {
     notifications::schedule(schedule, toggles);
     pdf::schedule(schedule, toggles);
     platform::schedule(schedule, toggles);
-    tenancy::schedule(schedule, toggles);
 }
 
 /// Los comandos que sólo existen con su módulo encendido. Los demás se descubren solos.

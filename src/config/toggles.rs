@@ -6,8 +6,6 @@ use laravel::config::Section;
 pub struct Toggles {
     #[env("API_ENABLED", default = true)]
     pub api: bool,
-    #[env("TENANCY_ENABLED", default = false)]
-    pub tenancy: bool,
     #[env("BACKUP_ENABLED", default = false)]
     pub backup: bool,
     #[env("DOCS_ENABLED", default = false)]
@@ -48,10 +46,9 @@ pub fn toggles() -> Toggles {
 
 impl Toggles {
     /// Cada toggle con su variable. Se desestructura para que uno nuevo no compile sin añadirse.
-    pub const fn entries(&self) -> [(&'static str, bool); 18] {
+    pub const fn entries(&self) -> [(&'static str, bool); 17] {
         let Self {
             api,
-            tenancy,
             backup,
             docs,
             devices,
@@ -72,7 +69,6 @@ impl Toggles {
 
         [
             ("API_ENABLED", api),
-            ("TENANCY_ENABLED", tenancy),
             ("BACKUP_ENABLED", backup),
             ("DOCS_ENABLED", docs),
             ("DEVICES_ENABLED", devices),

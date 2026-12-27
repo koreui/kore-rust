@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use async_trait::async_trait;
+use ferrum_tenancy::tenant_id;
 use laravel::db::{self, Builder};
 use laravel::errors::Status;
 use laravel::model::{create, update};
@@ -14,7 +15,6 @@ use crate::config::files::files;
 use crate::core::contracts::files::{
     CompressionStatus, FileOwner, FileSlot, FileStore, LinkedFile, NewFile, StoredFile, SyncStatus,
 };
-use crate::core::tenancy::tenant_id;
 use crate::models::Media;
 
 /// Bytes, no caracteres: es el límite de los sistemas de archivos, con margen.

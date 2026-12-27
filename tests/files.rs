@@ -721,3 +721,34 @@ async fn the_list_links_every_avatar(app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+#[laravel::test(app = files_on)]
+async fn files_are_stored_in_the_folder_of_the_tenant(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("local")?;
+    let files = store().await;
+    let user = User::factory().create().await?;
+    let owner = FileOwner::user(user.id);
+    let slot = FileSlot::new("avatar");
+    let file = || NewFile {
+        name: "a.txt".into(),
+        mime_type: None,
+        contents: b"hola".to_vec(),
+    };
+
+    files.store(&owner, file(), &slot, user.id).await?;
+    ferrum_tenancy::identify("acme")?;
+    let stored = files.store(&owner, file(), &slot, user.id).await?;
+
+    let media = Media::query().order_by(Media::id).get().await?;
+    assert!(media[0].path().starts_with("user"));
+    assert!(media[1].path().starts_with("tenants/acme/user"));
+    for media in &media {
+        disk.assert_exists(&media.path()).await;
+    }
+
+    // El archivo recuerda su carpeta: se puede borrar desde fuera de su inquilino...
+    app.scope(async || files.delete(stored.id).await).await?;
+    disk.assert_missing(&media[1].path()).await;
+
+    Ok(())
+}

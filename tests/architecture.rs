@@ -7,7 +7,6 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use laravel::str::Str;
 use regex::Regex;
 use serde_json::Value;
 
@@ -485,138 +484,8 @@ fn agents_share_skills_and_instructions() {
     assert_none("R49 y R50: guías para agentes", offenses);
 }
 
-/// Lo que `#[model]` genera sin filtrar. `create` e `insert` no están: exigen un `TenantId`, que
-/// sólo puede ser el actual.
-const UNSCOPED: &[&str] = &[
-    "query",
-    "all",
-    "find",
-    "find_or_fail",
-    "find_many",
-    "first_where",
-    "destroy",
-    "first_or_create",
-    "update_or_create",
-    "upsert",
-];
-
-/// Los usos de `model` en `code` que se saltan el filtro por inquilino.
-fn unscoped_uses(model: &str, table: &str, code: &str) -> Vec<String> {
-    let own_file = code.contains(&format!("belongs_to_tenant!({model}"));
-    let mut names = vec![model];
-    if own_file {
-        names.push("Self");
-    }
-
-    let is_name = |character: char| character.is_alphanumeric() || character == '_';
-    let calls = |line: &str| {
-        names.iter().any(|name| {
-            line.match_indices(&format!("{name}::")).any(|(start, prefix)| {
-                let called = line[start + prefix.len()..].split(|c| !is_name(c)).next().unwrap();
-
-                !line[..start].ends_with(is_name) && UNSCOPED.contains(&called)
-            })
-        })
-    };
-    let names_the_table = |line: &str| {
-        let words: Vec<String> = line.split(|c| !is_name(c)).map(str::to_lowercase).collect();
-
-        line.contains(&format!("table(\"{table}\""))
-            || words
-                .windows(2)
-                .any(|pair| ["from", "join", "update", "into"].contains(&pair[0].as_str()) && pair[1] == table)
-    };
-    let mut attribute = "";
-    let mut uses = Vec::new();
-
-    for line in code.lines().map(str::trim).filter(|line| !line.starts_with("//")) {
-        let relates = line.starts_with("pub ")
-            && [format!("<{model}>"), format!("<{model},"), format!("<Option<{model}>")]
-                .iter()
-                .any(|related| line.contains(related))
-            && !line.contains("fn ");
-
-        if calls(line) || names_the_table(line) || (relates && !attribute.contains("::in_tenant()")) {
-            uses.push(line.to_owned());
-        }
-        if line.starts_with("#[") {
-            attribute = line;
-        }
-    }
-
-    uses
-}
-
-/// `(modelo, tabla)` de cada `belongs_to_tenant!` de `src/models`.
-fn tenant_models() -> Vec<(String, String)> {
-    files_with("src/models", &["rs"])
-        .iter()
-        .flat_map(|path| {
-            let code = fs::read_to_string(path).unwrap();
-            let models: Vec<String> = code
-                .lines()
-                .filter_map(|line| line.split_once("belongs_to_tenant!("))
-                .map(|(_, rest)| rest.split([',', ')']).next().unwrap().to_owned())
-                .collect();
-
-            models.into_iter().map(move |model| {
-                let options = code
-                    .split(&format!("pub struct {model} "))
-                    .next()
-                    .and_then(|before| before.rsplit("#[model").next())
-                    .unwrap();
-                let table = match options.split_once("table = \"") {
-                    Some((_, rest)) => rest.split('"').next().unwrap().to_owned(),
-                    None => model.snake().plural(),
-                };
-
-                (model, table)
-            })
-        })
-        .collect()
-}
-
+/// `scoped()` y `in_tenant()` en `src`. `TENANCY_GUARD` hace lo mismo en ejecución.
 #[test]
 fn tenant_models_are_only_queried_through_their_scope() {
-    let files = files_with("src", &["rs"]);
-
-    for (model, table) in tenant_models() {
-        for path in &files {
-            let uses = unscoped_uses(&model, &table, &fs::read_to_string(path).unwrap());
-
-            assert!(
-                uses.is_empty(),
-                "{} usa {model} sin `scoped()` o sin `filter = {model}::in_tenant()`: {uses:#?}",
-                path.display(),
-            );
-        }
-    }
-}
-
-#[test]
-fn unscoped_uses_are_detected() {
-    for leak in [
-        "let orders = Order::query().count().await?;",
-        "Order::find(id).await?;",
-        "crate::models::Order::upsert(rows, [Order::id], [Order::total])",
-        "db::table(\"orders\").count().await?;",
-        "db::query!(\"SELECT * FROM orders\")",
-        "#[has_many]\npub orders: HasMany<Order>,",
-        "belongs_to_tenant!(Order);\nSelf::query()",
-    ] {
-        assert_eq!(unscoped_uses("Order", "orders", leak).len(), 1, "{leak}");
-    }
-
-    for safe in [
-        "Order::scoped()?.find(id).await?;",
-        "Order::upsert_scoped(rows, unique, updates)",
-        "PurchaseOrder::query()",
-        "// Order::query()",
-        "db::table(\"orders_archive\")",
-        "#[has_many(filter = Order::in_tenant())]\npub orders: HasMany<Order>,",
-        "pub async fn index(orders: Vec<Order>) {}",
-        "Self::query()",
-    ] {
-        assert!(unscoped_uses("Order", "orders", safe).is_empty(), "{safe}");
-    }
+    ferrum_tenancy::testing::assert_scoped("src");
 }

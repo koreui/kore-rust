@@ -30,7 +30,7 @@ Las mismas funciones que kore-laravel, resueltas a la manera de Rust. En qué se
 - **Plataforma:** ajustes editables, folios consecutivos y features por instalación.
 - **Operación:** salud, copias de seguridad cifradas, Sentry, OpenTelemetry, CI e imagen de producción.
 
-Los toggles y sus valores de fábrica están en `src/config/toggles.rs` y [`docs/architecture/toggles.md`](docs/architecture/toggles.md). Los avisos por correo, los webhooks y la sincronización de archivos van por la cola: fuera de `npm run dev` hace falta `cargo run -- queue:work`.
+Los toggles y sus valores de fábrica están en [`docs/architecture/toggles.md`](docs/architecture/toggles.md). Los avisos por correo, los webhooks y la sincronización de archivos van por la cola: fuera de `npm run dev` hace falta `cargo run -- queue:work`.
 
 ## Verificar
 

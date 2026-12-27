@@ -1861,6 +1861,7 @@ dependencies = [
  "async-trait",
  "base64 0.23.1",
  "csv",
+ "ferrum-tenancy",
  "ferrum-webhooks",
  "hmac",
  "image",
@@ -1886,6 +1887,19 @@ dependencies = [
  "utoipa",
  "webauthn-rs",
  "zip",
+]
+
+[[package]]
+name = "ferrum-tenancy"
+version = "0.1.0"
+dependencies = [
+ "inventory",
+ "laravel-rust",
+ "proc-macro2",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.24",
+ "tokio",
 ]
 
 [[package]]

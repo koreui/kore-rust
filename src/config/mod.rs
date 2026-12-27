@@ -17,7 +17,6 @@ pub mod pdf;
 pub mod security;
 pub mod services;
 pub mod settings;
-pub mod tenancy;
 pub mod toggles;
 pub mod webhooks;
 

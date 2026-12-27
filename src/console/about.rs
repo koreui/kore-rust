@@ -1,3 +1,4 @@
+use ferrum_tenancy::Tenancy;
 use laravel::config::Config;
 use laravel::console::{Console, command};
 
@@ -37,7 +38,10 @@ fn toggles(config: &Config) -> Vec<[String; 2]> {
         .section::<Toggles>()
         .entries()
         .into_iter()
-        .chain([("API_DOCS", config.section::<Api>().docs)])
+        .chain([
+            ("API_DOCS", config.section::<Api>().docs),
+            ("TENANCY_ENABLED", config.section::<Tenancy>().enabled),
+        ])
         .map(|(variable, enabled)| [variable.into(), state(enabled)])
         .collect()
 }

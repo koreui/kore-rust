@@ -18,6 +18,7 @@ Lo que vale para cualquier aplicación de Laravel Rust, aunque no sea Ferrum, es
 
 | Crate | Qué trae | Qué queda en Ferrum |
 | --- | --- | --- |
+| `ferrum-tenancy` | Inquilinos por dominio y aislamiento de sus filas | La portada de cada lado ([Tenancy](../modules/tenancy.md)) |
 | `ferrum-webhooks` | Envío, firma, reintentos y recepción | El catálogo de eventos, la pantalla y su policy ([Webhooks](../modules/webhooks.md)) |
 
 Los tipos de una librería se importan directamente de ella (`ferrum_webhooks::WebhookEndpoint`), sin reexportarlos.
@@ -42,8 +43,8 @@ El mismo ejecutable hace de servidor y de consola:
 
 - `ProductionGuard` impide arrancar en producción con `APP_DEBUG=true`.
 - `SentryProvider` envía errores si hay DSN.
-- `BackupProvider` y `TenancyProvider` registran los comandos, contratos o listeners de su módulo si está encendido.
-- `WebhooksServiceProvider` es el de su librería, con el catálogo de eventos de `src/config/webhooks.rs`.
+- `BackupProvider` registra los comandos de su módulo si está encendido.
+- Los de las librerías reciben lo que cada una necesita de Ferrum, como el catálogo de eventos de los webhooks.
 
 ## Una petición
 

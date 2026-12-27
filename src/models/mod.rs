@@ -10,7 +10,6 @@ mod notification_preference;
 mod one_time_password;
 mod passkey;
 mod setting;
-mod tenant;
 mod user;
 
 pub use activity::Activity;
@@ -25,5 +24,4 @@ pub use notification_preference::{NotificationPreference, NotificationPreference
 pub use one_time_password::OneTimePassword;
 pub use passkey::Passkey;
 pub use setting::{Setting, SettingPolicy};
-pub use tenant::{Domain, Tenant, TenantFactory};
 pub use user::{User, UserFactory, UserPolicy};

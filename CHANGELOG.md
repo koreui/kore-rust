@@ -25,9 +25,13 @@ Primera versión de Ferrum, el sucesor en Laravel Rust de kore-laravel. En qué 
     - `webhooks:dispatch` atiende varios destinos a la vez.
     - `WEBHOOKS_TIMEOUT` fuera de 1 a 240 segundos impide arrancar.
     - Con el módulo encendido, el token de la API y su aviso se guardan juntos: si el aviso falla, no se emite el token.
+- **Inquilinos** usa la librería `ferrum-tenancy`. Fuera de producción, una consulta que alcanza un modelo de inquilino sin filtrar falla con `UnscopedQuery`; se cambia con `TENANCY_GUARD`.
 
 ### Migración
 
 - Las librerías están en `ferrum-libs`. Qué hacer antes de desplegar: `docs/ops/upgrading.md`.
+- En los modelos de inquilino, cambia `crate::core::tenancy` por `ferrum_tenancy` y `crate::belongs_to_tenant!` por `ferrum_tenancy::belongs_to_tenant!`. `crate::models::{Tenant, Domain}` también están en la librería, y `toggles().tenancy` es `config.section::<ferrum_tenancy::Tenancy>().enabled`.
+- Las rutas de inquilino van en `tenant_routes`, en `src/routes/web.rs`.
+- Un seeder o un test que toque filas de inquilino sin tener uno necesita `ferrum_tenancy::central`.
 - Tablas y columnas nuevas: `received_webhooks` y `webhook_deliveries.claim`.
 - Variables nuevas, todas con valor por defecto: `WEBHOOKS_RETRY_JITTER`, `WEBHOOKS_RETRY_AFTER_MAX`, `WEBHOOKS_NO_RETRY_STATUSES`, `WEBHOOKS_DISPATCH_CONCURRENCY` y `WEBHOOKS_PROCESS_TIMEOUT`.
