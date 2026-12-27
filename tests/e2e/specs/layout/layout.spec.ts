@@ -32,9 +32,14 @@ test.describe('Marco de la aplicación', () => {
 
     test('el buscador sólo ofrece las pantallas a las que se puede ir', async ({ page }) => {
         await page.goto('/dashboard');
-        await page.keyboard.press('ControlOrMeta+k');
 
+        // El atajo no existe hasta que React monta la página, y eso puede ser después de cargarla.
         const search = page.getByRole('dialog', { name: 'Buscar...' });
+        await expect(async () => {
+            await page.keyboard.press('ControlOrMeta+k');
+            await expect(search).toBeVisible({ timeout: 500 });
+        }).toPass();
+
         await search.getByRole('textbox').fill('ajustes');
         await expect(search.getByText('No hay resultados.')).toBeVisible();
 
