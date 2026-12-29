@@ -14,7 +14,7 @@ pub struct InstallationFeatures {
 }
 
 /// La clave con la que se pregunta por una feature: `require_feature(Feature::Reports)` en una ruta
-/// y `<Feature name="reports">` en React.
+/// y `<Feature name="reports">` en Vue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export)]
@@ -62,7 +62,7 @@ impl InstallationFeatures {
 mod tests {
     use super::*;
 
-    /// React consulta el mapa serializado con los nombres del enum.
+    /// Vue consulta el mapa serializado con los nombres del enum.
     #[test]
     fn every_feature_is_a_key_of_the_shared_map() {
         let features = InstallationFeatures {

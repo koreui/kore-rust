@@ -5,7 +5,7 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test                      # o cargo nextest run, más rápido
 npm run check                   # lint y formato
-npm run types:check
+npm run types:check             # el único que ve los tipos dentro de los `.vue`
 npm run build
 npm run e2e                     # Playwright, contra una base que borra
 ```
@@ -33,7 +33,7 @@ git config core.hooksPath .githooks
 
 | Hook | Qué hace |
 | --- | --- |
-| `pre-commit` | Formato de Rust y `npm run check`, según lo que entra en el commit |
+| `pre-commit` | Formato de Rust, `npm run check` y tipos, según lo que entra en el commit |
 | `commit-msg` | Conventional Commits: `feat(users): añade el filtro por rol` |
 | `pre-push` | clippy, tests, tipos y que el lockfile de npm esté completo |
 

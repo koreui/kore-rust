@@ -1,14 +1,14 @@
-import { usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/vue3';
 import en from '../../../lang/en.json';
 
 const dictionary = en as Record<string, unknown>;
 
 /** El español es el idioma fuente; `lang/en.json` guarda las traducciones, igual que en Rust. */
 export function useT() {
-    const { locale } = usePage().props;
+    const page = usePage();
 
     return (text: string, values: Record<string, string | number> = {}) => {
-        const translated = locale.startsWith('en') ? dictionary[text] : undefined;
+        const translated = page.props.locale.startsWith('en') ? dictionary[text] : undefined;
 
         const template = typeof translated === 'string' && translated !== '' ? translated : text;
 

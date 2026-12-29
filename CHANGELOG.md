@@ -19,6 +19,7 @@ Primera versión de Kore Rust, el sucesor en Laravel Rust de kore-laravel. En qu
 
 ### Cambiado
 
+- **Interfaz** en Vue 3 en lugar de React, con el mismo diseño y el mismo comportamiento. Los componentes son `.vue` de `resources/js/components`, y `npm run types:check` usa `vue-tsc`.
 - **Webhooks** usa la librería `kore-webhooks-rust`:
     - Los reintentos suman hasta un 20 % de espera al azar, respetan `Retry-After` y un 410 cierra la entrega.
     - Una entrega que se está enviando no se puede reintentar a mano.

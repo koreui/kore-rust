@@ -127,6 +127,31 @@ export function shape(document: Document, schema: Schema): Schema {
     return resolved;
 }
 
+export interface SchemaField {
+    name: string;
+    schema: Schema;
+    required?: boolean;
+    description?: string;
+    /** Los objetos que ya se están pintando: uno que se contiene a sí mismo no se repite. */
+    seen?: Schema[];
+}
+
+export function fieldsOf(document: Document, schema: Schema, seen: Schema[] = []): SchemaField[] {
+    const object = shape(document, schema);
+
+    if (!object.properties || seen.includes(object)) {
+        return [];
+    }
+
+    return Object.entries(object.properties).map(([name, property]) => ({
+        name,
+        schema: property,
+        required: object.required?.includes(name),
+        description: property.description,
+        seen: [...seen, object],
+    }));
+}
+
 export function typeName(document: Document, schema: Schema): string {
     const resolved = resolve(document, schema);
 

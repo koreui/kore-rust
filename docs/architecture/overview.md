@@ -10,7 +10,7 @@ Kore Rust es un monolito modular: un solo binario, una base PostgreSQL y un mód
 | `src/config/` | Las variables de entorno, tipadas | |
 | `src/routes/` | Compone las rutas de los módulos | todo |
 | `src/console/` | La agenda y los comandos del proyecto | todo |
-| `resources/js/` | Páginas de React, que reciben sus datos por Inertia | |
+| `resources/js/` | Páginas de Vue, que reciben sus datos por Inertia | |
 
 ## Librerías
 

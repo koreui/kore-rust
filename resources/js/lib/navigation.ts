@@ -11,7 +11,7 @@ import {
     UserRound,
     Users,
     Webhook,
-} from 'lucide-react';
+} from '@lucide/vue';
 import type { Permission } from '@/types';
 import type { Toggles } from '@/types/inertia';
 

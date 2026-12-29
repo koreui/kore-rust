@@ -96,7 +96,7 @@ Sustituye al baseline de PHPStan (R45): no hay forma de aplazar un aviso.
 ### R25 · La policy es el único punto de decisión
 > Verifica: compilador (un `#[laravel::input]` sin `authorize`, `authenticated` o `anyone` no compila) · tests · que se use la policy: manual
 
-`useCan()` en React sólo muestra u oculta.
+`useCan()` en Vue sólo muestra u oculta.
 
 ### R26 · Nadie concede un rol ni un permiso que no tiene
 > Verifica: tests (`tests/users.rs`)
@@ -244,7 +244,7 @@ En `.claude/skills` va un enlace relativo por skill.
 | R24 · `#[Locked]` | Igual: el identificador viene de la ruta |
 | R27 · Mass assignment explícito | `#[laravel::input]` sólo acepta los campos que declara |
 | R29 · `down()` en las migraciones | Laravel Rust sólo migra hacia delante. Para volver atrás está la copia de seguridad |
-| R30 · Sin Eloquent en Blade | React no tiene acceso a la base |
+| R30 · Sin Eloquent en Blade | Vue no tiene acceso a la base |
 | R32 · Verificar las props | Las comprueba TypeScript |
 | R45 · Baseline con caducidad | No hay baseline (R64) |
 | R58 · Sin campo `data` en un recurso | Era un detalle de `JsonResource`; aquí el sobre es un tipo |

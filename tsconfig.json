@@ -3,7 +3,6 @@
         "target": "ESNext",
         "module": "ESNext",
         "moduleResolution": "bundler",
-        "jsx": "react-jsx",
         "strict": true,
         "noEmit": true,
         "isolatedModules": true,
@@ -15,9 +14,12 @@
             "@/*": ["./resources/js/*"]
         }
     },
+    "vueCompilerOptions": {
+        "strictTemplates": true
+    },
     "include": [
         "resources/js/**/*.ts",
-        "resources/js/**/*.tsx",
+        "resources/js/**/*.vue",
         "tests/e2e/**/*.ts",
         "playwright*.config.ts",
         "vite.config.ts"

@@ -40,6 +40,13 @@ export interface Bell {
 }
 
 declare module '@inertiajs/core' {
+    /** `Link` los pasa al elemento, pero no los declara. */
+    export interface LinkComponentBaseProps {
+        title?: string;
+        'aria-label'?: string;
+        'aria-current'?: 'page';
+    }
+
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;

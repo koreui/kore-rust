@@ -8,6 +8,7 @@ if echo "$staged" | grep -q '\.rs$'; then
     cargo fmt --check
 fi
 
-if echo "$staged" | grep -qE '\.(tsx?|css|json|ya?ml)$'; then
+if echo "$staged" | grep -qE '\.(vue|ts|css|json|ya?ml)$'; then
     npm run --silent check
+    npm run --silent types:check
 fi
