@@ -43,13 +43,13 @@ test.describe('Verificación en dos pasos', () => {
 
         await twoFactor.logOut();
         await login.login(email, DEFAULT_PASSWORD);
-        await twoFactor.answer(code);
+        await twoFactor.answerWithRecovery(code);
         await expect(page).toHaveURL(/\/dashboard$/);
 
         await twoFactor.logOut();
         await login.login(email, DEFAULT_PASSWORD);
-        await twoFactor.answer(code);
-        await expectFieldError(page, 'Código');
+        await twoFactor.answerWithRecovery(code);
+        await expectFieldError(page, 'Código de recuperación');
         await expect(page).toHaveURL(/\/two-factor-challenge$/);
     });
 
@@ -83,7 +83,7 @@ test.describe('Verificación en dos pasos', () => {
 
         await page.getByRole('button', { name: 'Desactivar' }).click();
         await twoFactor
-            .dialog('¿Desactivar la verificación en dos pasos?')
+            .confirmation('¿Desactivar la verificación en dos pasos?')
             .getByRole('button', { name: 'Desactivar' })
             .click();
         await expect(twoFactor.toast('Verificación en dos pasos desactivada.')).toBeVisible();

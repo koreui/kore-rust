@@ -2,7 +2,7 @@ import { App } from './app';
 
 export class SettingsPage extends App {
     readonly heading = this.title('Ajustes');
-    readonly organization = this.page.getByLabel('Nombre de la organización', { exact: true });
+    readonly organization = this.page.getByRole('textbox', { name: 'Nombre de la organización', exact: true });
     readonly restoreOrganization = this.page.getByRole('button', { name: 'Restablecer: Nombre de la organización' });
 
     async goto() {
@@ -15,6 +15,6 @@ export class SettingsPage extends App {
 
     /** El nombre de la organización encabeza la barra lateral de todas las pantallas. */
     brand(name: string) {
-        return this.page.getByRole('complementary').getByRole('link', { name });
+        return this.navigation.getByRole('link', { name });
     }
 }

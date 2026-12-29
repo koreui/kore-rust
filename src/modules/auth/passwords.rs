@@ -5,6 +5,7 @@ use laravel::lang;
 use laravel::prelude::*;
 
 use super::sessions;
+use crate::core::toast;
 use crate::models::User;
 
 #[laravel::input]
@@ -69,7 +70,7 @@ pub async fn reset(passwords: Passwords<User>, Valid(form): Valid<ResetPassword>
 pub async fn update(auth: Auth<User>, Valid(form): Valid<UpdatePassword>) -> laravel::Result<Redirect> {
     auth.update_password(&form.password).await?;
 
-    inertia::flash("toast", lang::get!("Contraseña actualizada."))?;
+    toast::success(lang::get!("Contraseña actualizada."))?;
 
     Ok(Redirect::back())
 }

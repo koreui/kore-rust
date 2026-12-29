@@ -1,11 +1,12 @@
+use laravel::lang;
 use laravel::prelude::*;
-use laravel::{inertia, lang};
 use serde::Serialize;
 
 use super::actions;
 use crate::config::toggles::toggles;
 use crate::core::account::AccountStatus;
 use crate::core::errors::Conflict;
+use crate::core::toast;
 use crate::models::{User, UserPolicy};
 
 #[laravel::input]
@@ -38,11 +39,11 @@ pub async fn update(
 ) -> laravel::Result<Redirect> {
     match actions::change_status(&actor, user, input.status).await {
         Ok(user) if user.account_status.can_operate() => {
-            inertia::flash("toast", lang::get!("La cuenta ya puede entrar."))?;
+            toast::success(lang::get!("La cuenta ya puede entrar."))?;
         }
-        Ok(_) => inertia::flash("toast", lang::get!("La cuenta quedó suspendida."))?,
+        Ok(_) => toast::success(lang::get!("La cuenta quedó suspendida."))?,
         Err(error) => match error.downcast_ref::<Conflict>() {
-            Some(Conflict(message)) => inertia::flash("error", message)?,
+            Some(Conflict(message)) => toast::error(lang::get!("No se pudo cambiar"), message.clone())?,
             None => return Err(error),
         },
     }

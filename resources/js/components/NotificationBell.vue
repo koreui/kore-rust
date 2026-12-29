@@ -97,14 +97,14 @@ function readAll() {
                     ? t('Notificaciones: :count sin leer', { count: current.unread })
                     : t('Notificaciones')
             "
-            class="relative inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-line hover:text-ink"
+            class="relative cursor-pointer rounded-kore-md p-2 text-kore-muted-fg transition-colors hover:bg-kore-muted hover:text-kore-fg focus-visible:ring-2 focus-visible:ring-kore-ring/50 focus-visible:outline-none"
             @click="open = !open"
         >
             <BellIcon aria-hidden="true" class="size-5" />
             <span
                 v-if="current.unread > 0"
                 aria-hidden="true"
-                class="absolute top-0.5 right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[0.625rem] font-semibold text-on-accent"
+                class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-kore-destructive px-1 text-[10px] leading-none font-bold text-kore-destructive-fg"
             >
                 {{ current.unread > 9 ? '9+' : current.unread }}
             </span>
@@ -114,34 +114,37 @@ function readAll() {
             id="notificaciones"
             :hidden="!open"
             :aria-label="t('Notificaciones')"
-            class="absolute right-0 z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-line bg-surface shadow-lg"
+            class="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden rounded-kore-lg border border-kore-border bg-kore-surface shadow-lg transition-[opacity,scale] duration-150 starting:scale-95 starting:opacity-0"
         >
-            <div class="flex min-h-11 items-center justify-between gap-2 border-b border-line px-4">
-                <p class="text-sm font-semibold">{{ t('Notificaciones') }}</p>
+            <div class="flex items-center justify-between gap-2 border-b border-kore-border px-4 py-2.5">
+                <p class="text-sm font-semibold text-kore-fg">{{ t('Notificaciones') }}</p>
                 <button
                     v-if="current.unread > 0"
                     type="button"
-                    class="min-h-10 cursor-pointer text-xs text-accent hover:underline"
+                    class="cursor-pointer text-xs text-kore-primary-text hover:underline"
                     @click="readAll"
                 >
                     {{ t('Marcar todas') }}
                 </button>
             </div>
 
-            <p v-if="current.latest.length === 0" class="px-4 py-6 text-center text-sm text-muted">
+            <p v-if="current.latest.length === 0" class="px-4 py-6 text-center text-sm text-kore-muted-fg">
                 {{ t('Sin notificaciones.') }}
             </p>
-            <ul v-else class="max-h-80 divide-y divide-line overflow-y-auto">
-                <li v-for="notice in current.latest" :key="notice.id">
-                    <a :href="notice.url ?? '/notifications'" class="flex items-start gap-3 px-4 py-3 hover:bg-line">
-                        <span class="grid min-w-0 flex-1 gap-0.5">
-                            <span class="truncate text-sm font-medium">{{ notice.title }}</span>
-                            <span class="line-clamp-2 text-xs text-muted">{{ notice.body }}</span>
-                            <span class="text-xs text-muted">
+            <ul v-else class="max-h-80 divide-y divide-kore-border/60 overflow-y-auto">
+                <li v-for="notice in current.latest" :key="notice.id" :class="{ 'bg-kore-primary/5': notice.unread }">
+                    <a
+                        :href="notice.url ?? '/notifications'"
+                        class="flex gap-3 px-4 py-3 transition-colors hover:bg-kore-muted"
+                    >
+                        <span class="grid min-w-0 flex-1">
+                            <span class="truncate text-sm font-medium text-kore-fg">{{ notice.title }}</span>
+                            <span class="line-clamp-2 text-xs text-kore-muted-fg">{{ notice.body }}</span>
+                            <span class="mt-0.5 text-[11px] text-kore-muted-fg">
                                 {{ notice.category }} · {{ relativeTime(notice.created_at) }}
                             </span>
                         </span>
-                        <span v-if="notice.unread" class="mt-1.5 size-2 shrink-0 rounded-full bg-accent">
+                        <span v-if="notice.unread" class="mt-1.5 size-2 shrink-0 rounded-full bg-kore-primary">
                             <span class="sr-only">{{ t('Sin leer') }}</span>
                         </span>
                     </a>
@@ -150,7 +153,7 @@ function readAll() {
 
             <Link
                 href="/notifications"
-                class="flex min-h-11 items-center justify-center border-t border-line text-sm text-accent hover:bg-line"
+                class="block border-t border-kore-border px-4 py-2.5 text-center text-sm text-kore-primary-text hover:bg-kore-muted"
             >
                 {{ t('Ver todas') }}
             </Link>

@@ -2,12 +2,13 @@ use std::collections::BTreeMap;
 
 use kore_files::{FileSlot, FileStore, LinkedFile, NewFile};
 use laravel::http::UploadedFile;
+use laravel::lang;
 use laravel::prelude::*;
-use laravel::{inertia, lang};
 use serde::Serialize;
 
 use crate::config::files::{AVATAR_THUMBNAIL, AVATARS};
 use crate::config::toggles::toggles;
+use crate::core::toast;
 use crate::models::{User, UserPolicy};
 
 #[laravel::input]
@@ -40,7 +41,7 @@ pub async fn store(
         .store(&user.file_owner(), NewFile::from_upload(&input.file), &slot(), actor.id)
         .await?;
 
-    inertia::flash("toast", lang::get!("Archivo guardado."))?;
+    toast::success(lang::get!("Archivo guardado."))?;
 
     Ok(Redirect::back())
 }
@@ -57,7 +58,7 @@ pub async fn destroy(
         files.archive(current.id).await?;
     }
 
-    inertia::flash("toast", lang::get!("Archivo retirado."))?;
+    toast::success(lang::get!("Archivo retirado."))?;
 
     Ok(Redirect::back())
 }

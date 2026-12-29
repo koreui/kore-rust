@@ -8,6 +8,7 @@ use super::input::UpdateSettings;
 use super::settings;
 use crate::config::settings::SettingsCatalog;
 use crate::core::contracts::settings::Settings;
+use crate::core::toast;
 use crate::models::{SettingPolicy, User};
 
 pub async fn edit(
@@ -39,7 +40,7 @@ pub async fn edit(
 pub async fn update(actor: Authenticated<User>, Valid(input): Valid<UpdateSettings>) -> laravel::Result<Redirect> {
     settings::update(input.values, actor.id).await?;
 
-    inertia::flash("toast", lang::get!("Ajustes guardados correctamente."))?;
+    toast::success(lang::get!("Ajustes guardados correctamente."))?;
 
     Ok(redirect!(edit))
 }
@@ -53,7 +54,7 @@ pub async fn destroy(
 
     settings.forget(&key, actor.id).await?;
 
-    inertia::flash("toast", lang::get!("El ajuste volvió a su valor por defecto."))?;
+    toast::success(lang::get!("El ajuste volvió a su valor por defecto."))?;
 
     Ok(redirect!(edit))
 }

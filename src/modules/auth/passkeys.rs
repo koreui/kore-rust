@@ -23,6 +23,7 @@ use webauthn_rs::prelude::{
 
 use super::webauthn::{relying_party, user_handle};
 use super::{authenticators, dashboard};
+use crate::core::toast;
 use crate::models::{Passkey, User};
 
 // Cada reto se saca de la sesión al responderlo, así que sólo sirve una vez...
@@ -135,7 +136,7 @@ pub async fn destroy(user: Authenticated<User>, Params(id): Params<u64>) -> lara
         .await?;
 
     passkey.delete().await?;
-    inertia::flash("toast", lang::get!("Passkey eliminada."))?;
+    toast::success(lang::get!("Passkey eliminada."))?;
 
     Ok(Redirect::back())
 }

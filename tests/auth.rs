@@ -230,7 +230,9 @@ async fn changing_the_email_asks_to_verify_it_again(app: Application) -> laravel
         .acting_as(&user)
         .await
         .assert_inertia()
-        .component("auth/Profile");
+        .component("auth/Profile")
+        .equals("name", laravel::config().app.name.as_str())
+        .equals("auth.name", user.name.as_str());
 
     app.put("/user/profile-information")
         .acting_as(&user)

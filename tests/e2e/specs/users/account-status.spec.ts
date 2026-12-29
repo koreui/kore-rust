@@ -10,7 +10,7 @@ test.describe('Usuarios · estado de la cuenta', () => {
         const { id, email } = await harness.createUser();
         const form = new UserFormPage(page);
         const login = new LoginPage(asGuest);
-        const explanation = login.toast('Tu cuenta está suspendida. Ponte en contacto con el administrador.');
+        const explanation = login.notice('Tu cuenta está suspendida. Ponte en contacto con el administrador.');
 
         await login.goto();
         await login.login(email, DEFAULT_PASSWORD);

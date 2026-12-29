@@ -2,16 +2,16 @@ import { expect, test } from '../../fixtures';
 import { App } from '../../pages/app';
 
 test('las pantallas de acceso llevan al inicio y dejan cambiar el tema', async ({ page }) => {
-    const dark = page.getByRole('button', { name: 'Oscuro' });
+    const dark = page.getByRole('radio', { name: 'Oscuro' });
 
     await page.goto('/login');
     await dark.click();
-    await expect(dark).toHaveAttribute('aria-pressed', 'true');
+    await expect(dark).toBeChecked();
 
     await page.getByRole('banner').getByRole('link', { name: 'Kore' }).click();
     await expect(page).toHaveURL(/:\d+\/$/);
     // El tema es del navegador, no de la pantalla...
-    await expect(dark).toHaveAttribute('aria-pressed', 'true');
+    await expect(dark).toBeChecked();
 });
 
 test.describe('Marco de la aplicación', () => {
@@ -19,14 +19,14 @@ test.describe('Marco de la aplicación', () => {
 
     test('el tema elegido se conserva al volver', async ({ page }) => {
         const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
-        const dark = page.getByRole('button', { name: 'Oscuro' });
+        const dark = page.getByRole('radio', { name: 'Oscuro' });
 
         await page.goto('/dashboard');
         await dark.click();
         await expect.poll(scheme).toBe('dark');
 
         await page.reload();
-        await expect(dark).toHaveAttribute('aria-pressed', 'true');
+        await expect(dark).toBeChecked();
         expect(await scheme()).toBe('dark');
     });
 
@@ -34,29 +34,29 @@ test.describe('Marco de la aplicación', () => {
         await page.goto('/dashboard');
 
         // El atajo no existe hasta que Vue monta la página, y eso puede ser después de cargarla.
-        const search = page.getByRole('dialog', { name: 'Buscar...' });
+        const search = page.getByRole('dialog', { name: 'Búsqueda rápida' });
         await expect(async () => {
             await page.keyboard.press('ControlOrMeta+k');
             await expect(search).toBeVisible({ timeout: 500 });
         }).toPass();
 
-        await search.getByRole('textbox').fill('ajustes');
-        await expect(search.getByText('No hay resultados.')).toBeVisible();
+        await search.getByRole('combobox').fill('ajustes');
+        await expect(search.getByText('Sin resultados para «ajustes»').first()).toBeVisible();
 
-        await search.getByRole('textbox').fill('usu');
+        await search.getByRole('combobox').fill('usu');
         await page.keyboard.press('Enter');
         await expect(page).toHaveURL(/\/users$/);
         await expect(search).toBeHidden();
     });
 
     test('el menú contraído se queda así', async ({ page }) => {
-        const collapse = page.getByRole('button', { name: 'Contraer menú' });
+        const collapse = page.getByRole('button', { name: 'Alternar navegación' });
 
         await page.goto('/dashboard');
         await collapse.click();
         await page.reload();
 
-        await expect(collapse).toHaveAttribute('aria-pressed', 'true');
+        await expect(collapse).toHaveAttribute('aria-expanded', 'false');
         await expect(new App(page).menuItem('Usuarios')).toBeVisible();
     });
 
@@ -65,12 +65,13 @@ test.describe('Marco de la aplicación', () => {
 
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto('/dashboard');
-        await expect(app.menuItem('Usuarios')).toBeHidden();
+        // Cerrado queda fuera de la pantalla, no oculto.
+        await expect(app.navigation).not.toBeInViewport();
 
-        await page.getByRole('button', { name: 'Abrir menú' }).click();
+        await page.getByRole('button', { name: 'Alternar navegación' }).click();
         await app.menuItem('Usuarios').click();
 
         await expect(app.title('Usuarios')).toBeVisible();
-        await expect(app.navigation).toBeHidden();
+        await expect(app.navigation).not.toBeInViewport();
     });
 });

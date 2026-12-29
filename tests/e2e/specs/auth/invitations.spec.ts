@@ -53,7 +53,7 @@ test.describe('Invitaciones', () => {
         await expect(invitations.row(code)).toContainText('1 / 1');
         await expect(invitations.row(code)).toContainText('Agotado');
 
-        await page.goto(`/users?search=${email}`);
+        await page.goto(`/users?q=${email}`);
         await expect(invitations.row(email)).toContainText('Administrador');
     });
 });

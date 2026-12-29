@@ -146,10 +146,10 @@ Entra por un comando de importación. Ningún archivo de `database/` ni de `test
 
 ## Interfaz
 
-### R31 · Sólo los componentes de `resources/js/components`
-> Verifica: manual
+### R31 · La interfaz se hace con `@kore-ui/vue`
+> Verifica: `arch:check` (`colors_come_from_the_theme`), los colores; el resto, manual
 
-Y los colores semánticos de `app.css`, nunca los de la paleta de Tailwind.
+En `resources/js/components` sólo va lo que la librería no trae. Los colores son los tokens `kore-*`, nunca los de la paleta de Tailwind.
 
 ### R33 · El español es el idioma fuente
 > Verifica: `arch:check` (`every_text_is_translated`)

@@ -1,5 +1,4 @@
 import { expect, test } from '../../fixtures';
-import { expectFieldError } from '../../pages/app';
 import { SettingsPage } from '../../pages/settings';
 import { uniqueName } from '../../support/data';
 
@@ -34,6 +33,7 @@ test.describe('Ajustes', () => {
         await settings.organization.fill('F'.repeat(300));
         await settings.save();
 
-        await expectFieldError(page, 'Nombre de la organización');
+        await expect(settings.organization).toHaveAttribute('aria-invalid', 'true');
+        await expect(settings.organization).toHaveAccessibleDescription(/255/);
     });
 });

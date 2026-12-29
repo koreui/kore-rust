@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { KoreButton, KoreResult } from '@kore-ui/vue';
 import { computed } from 'vue';
 import { useT } from '@/lib/t';
 
@@ -24,14 +25,28 @@ const message = computed(() => {
 
     return messages[error.status] ?? t('Algo falló de nuestro lado. Ya quedó registrado.');
 });
+const status = computed(() => {
+    if (error.status === 403 || error.status === 404) {
+        return error.status;
+    }
+
+    return error.status >= 500 && error.status !== 503 ? 500 : 'warning';
+});
 </script>
 
 <template>
     <Head :title="message" />
 
-    <main class="mx-auto grid min-h-screen max-w-md content-center gap-3 px-4">
-        <h1 class="text-xl font-semibold text-balance">{{ message }}</h1>
-        <p class="text-sm text-muted">{{ t('Error :status', { status: error.status }) }}</p>
-        <Link href="/" class="text-accent underline">{{ t('Volver al inicio') }}</Link>
+    <main class="flex min-h-screen items-center justify-center px-4">
+        <KoreResult
+            title-as="h1"
+            :status="status"
+            :title="message"
+            :description="t('Error :status', { status: error.status })"
+        >
+            <template #action>
+                <KoreButton :as="Link" href="/" variant="outline" :label="t('Volver al inicio')" />
+            </template>
+        </KoreResult>
     </main>
 </template>

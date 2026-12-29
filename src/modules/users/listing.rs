@@ -4,11 +4,12 @@ use serde::{Deserialize, Serialize};
 use utoipa::IntoParams;
 
 use crate::core::access::Role;
+use crate::core::tables::TableQuery;
 use crate::models::User;
 
 /// Filtros del listado, comunes a la página y a la API.
 #[laravel::query]
-#[derive(Serialize, IntoParams)]
+#[derive(IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct UserFilters {
     /// Busca en el nombre y en el correo.
@@ -39,22 +40,16 @@ pub enum UserSort {
     CreatedAt,
 }
 
-#[laravel::query]
-#[derive(Serialize)]
-pub struct UserOrder {
-    pub sort: Option<UserSort>,
-    #[serde(default)]
-    pub ascending: bool,
-}
+pub fn sorted(mut query: Builder<User>, table: &TableQuery) -> Builder<User> {
+    for (sort, ascending) in table.sorts_or(UserSort::CreatedAt) {
+        let [up, down] = match sort {
+            UserSort::Id => [User::id.asc(), User::id.desc()],
+            UserSort::Name => [User::name.asc(), User::name.desc()],
+            UserSort::CreatedAt => [User::created_at.asc(), User::created_at.desc()],
+        };
 
-pub fn sorted(query: Builder<User>, order: &UserOrder) -> Builder<User> {
-    let [ascending, descending] = match order.sort.unwrap_or(UserSort::CreatedAt) {
-        UserSort::Id => [User::id.asc(), User::id.desc()],
-        UserSort::Name => [User::name.asc(), User::name.desc()],
-        UserSort::CreatedAt => [User::created_at.asc(), User::created_at.desc()],
-    };
+        query = query.order_by(if ascending { up } else { down });
+    }
 
-    query
-        .order_by(if order.ascending { ascending } else { descending })
-        .order_by(User::id.desc())
+    query.order_by(User::id.desc())
 }

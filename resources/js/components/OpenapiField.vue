@@ -15,11 +15,11 @@ const children = computed(() => fieldsOf(spec, field.schema, field.seen));
         <p>
             <code class="font-medium">{{ field.name }}</code>
             {{ ' ' }}
-            <span class="break-words text-muted">{{ typeName(spec, field.schema) }}</span>
+            <span class="break-words text-kore-muted-fg">{{ typeName(spec, field.schema) }}</span>
             <span v-if="field.required"> · {{ t('obligatorio') }}</span>
-            <span v-if="field.description" class="text-muted"> · {{ field.description }}</span>
+            <span v-if="field.description" class="text-kore-muted-fg"> · {{ field.description }}</span>
         </p>
-        <ul v-if="children.length > 0" class="grid gap-1.5 border-l border-line pl-3">
+        <ul v-if="children.length > 0" class="grid gap-1.5 border-l border-kore-border pl-3">
             <OpenapiField v-for="child in children" :key="child.name" :spec="spec" :field="child" />
         </ul>
     </li>

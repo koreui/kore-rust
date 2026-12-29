@@ -363,7 +363,7 @@ mod screens {
             delivery.for_(WebhookDelivery::endpoint, &live).create().await?;
         }
 
-        app.get("/webhooks?search=viva")
+        app.get("/webhooks?q=viva")
             .acting_as(&manager)
             .await
             .assert_inertia()
@@ -378,12 +378,12 @@ mod screens {
             .assert_inertia()
             .has_count("endpoints.data", 1)
             .equals("endpoints.data.0.name", "Apagada");
-        app.get("/webhooks?sort=name&ascending=true")
+        app.get("/webhooks?sort=name")
             .acting_as(&manager)
             .await
             .assert_inertia()
             .equals("endpoints.data.0.name", "Apagada");
-        app.get("/webhooks?sort=open")
+        app.get("/webhooks?sort=-open")
             .acting_as(&manager)
             .await
             .assert_inertia()

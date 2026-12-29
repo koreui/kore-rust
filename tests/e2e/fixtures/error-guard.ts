@@ -5,6 +5,8 @@ const NOISE = [
     // Una navegación cancela las peticiones que estaban en vuelo...
     /net::ERR_ABORTED/,
     /Failed to fetch|AbortError|signal is aborted/,
+    // La traza de Playwright vuelve a pedir la vista previa de un archivo, y la CSP se lo impide...
+    /Connecting to 'blob:[^']+' violates .*connect-src/,
 ];
 
 /**

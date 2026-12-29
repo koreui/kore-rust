@@ -50,5 +50,3 @@ export interface PostalCode {
     city: string | null;
     settlements: { name: string; type: string }[];
 }
-
-export type BadgeColor = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';

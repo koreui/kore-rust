@@ -38,7 +38,7 @@ test.describe('Usuarios · crear', () => {
         await page.locator('form').evaluate((element: HTMLFormElement) => (element.noValidate = true));
         await form.save();
 
-        for (const label of ['Nombre', 'Correo electrónico', 'Contraseña']) {
+        for (const label of ['Nombre', 'Email', 'Contraseña']) {
             await expectFieldError(page, label);
         }
         await expect(page).toHaveURL(/\/users\/create$/);
@@ -51,7 +51,7 @@ test.describe('Usuarios · crear', () => {
         await form.fill({ name: uniqueName(), email: SEEDED_USERS.member.email, password: STRONG_PASSWORD });
         await form.save();
 
-        await expectFieldError(page, 'Correo electrónico');
+        await expectFieldError(page, 'Email');
         await expect(form.name).not.toHaveValue('');
     });
 

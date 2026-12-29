@@ -5,6 +5,7 @@ use laravel::lang;
 use laravel::prelude::*;
 use serde_json::json;
 
+use crate::core::toast;
 use crate::models::User;
 
 #[laravel::input]
@@ -33,7 +34,7 @@ pub async fn store(two_factor: TwoFactor<User>) -> laravel::Result<Redirect> {
 pub async fn confirm(two_factor: TwoFactor<User>, Valid(form): Valid<ConfirmTwoFactor>) -> laravel::Result<Redirect> {
     two_factor.confirm(&form.code).await?;
 
-    inertia::flash("toast", lang::get!("Verificación en dos pasos activada."))?;
+    toast::success(lang::get!("Verificación en dos pasos activada."))?;
 
     Ok(redirect!(show))
 }
@@ -41,7 +42,7 @@ pub async fn confirm(two_factor: TwoFactor<User>, Valid(form): Valid<ConfirmTwoF
 pub async fn regenerate_recovery_codes(two_factor: TwoFactor<User>) -> laravel::Result<Redirect> {
     two_factor.regenerate_recovery_codes().await?;
 
-    inertia::flash("toast", lang::get!("Códigos de recuperación renovados."))?;
+    toast::success(lang::get!("Códigos de recuperación renovados."))?;
 
     Ok(redirect!(show))
 }
@@ -51,7 +52,7 @@ pub async fn destroy(user: Authenticated<User>, two_factor: TwoFactor<User>) -> 
     two_factor.disable().await?;
 
     if user.two_factor.is_some() {
-        inertia::flash("toast", lang::get!("Verificación en dos pasos desactivada."))?;
+        toast::success(lang::get!("Verificación en dos pasos desactivada."))?;
     }
 
     Ok(redirect!(show))

@@ -1,31 +1,33 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
-import Button from '@/components/Button.vue';
-import PasswordField from '@/components/PasswordField.vue';
+import { useForm } from '@inertiajs/vue3';
+import { KoreButton, KorePassword, provideKoreErrors } from '@kore-ui/vue';
+import AuthCard from '@/components/AuthCard.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { useT } from '@/lib/t';
 
+defineOptions({ layout: AuthLayout });
+
 const t = useT();
+const form = useForm({ password: '' });
+
+provideKoreErrors(() => form.errors);
+
+function submit() {
+    form.post('/user/confirm-password', { onError: () => form.reset() });
+}
 </script>
 
 <template>
-    <AuthLayout :title="t('Confirmar contraseña')" :description="t('Confirma tu contraseña para continuar.')">
-        <Form
-            v-slot="{ errors, processing }"
-            action="/user/confirm-password"
-            method="post"
-            reset-on-error
-            class="grid gap-4"
-        >
-            <PasswordField
-                :label="t('Contraseña')"
-                name="password"
-                autocomplete="current-password"
-                autofocus
-                required
-                :error="errors.password"
-            />
-            <Button type="submit" :disabled="processing">{{ t('Confirmar') }}</Button>
-        </Form>
-    </AuthLayout>
+    <AuthCard
+        plain
+        :title="t('Confirmar contraseña')"
+        :heading="t('Confirma tu contraseña')"
+        :description="t('Confirma tu contraseña para continuar.')"
+    >
+        <form class="space-y-4" @submit.prevent="submit">
+            <KorePassword v-model="form.password" name="password" :label="t('Contraseña')" required autofocus />
+
+            <KoreButton type="submit" block :loading="form.processing" :label="t('Confirmar')" />
+        </form>
+    </AuthCard>
 </template>

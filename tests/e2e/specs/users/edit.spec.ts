@@ -21,7 +21,8 @@ test.describe('Usuarios · editar', () => {
         await expect(form.title('Editar usuario')).toBeVisible();
         await expect(form.name).toHaveValue(name);
         await expect(form.email).toHaveValue(email);
-        await expect(form.password).toHaveAccessibleDescription(/Déjala vacía para conservar la actual/);
+        await expect(form.password).toHaveAttribute('placeholder', 'Dejar en blanco para no cambiar');
+        await expect(form.password).toHaveAccessibleDescription(/Cambiarla cierra sus sesiones/);
 
         await form.fill({ name: renamed });
         await form.save();

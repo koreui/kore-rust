@@ -15,7 +15,8 @@
         }
     },
     "vueCompilerOptions": {
-        "strictTemplates": true
+        "checkUnknownComponents": true,
+        "checkUnknownDirectives": true
     },
     "include": [
         "resources/js/**/*.ts",

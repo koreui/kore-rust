@@ -30,7 +30,7 @@ test.describe('Entrar con un código por correo', () => {
 
         await expect(magic.code).toBeVisible();
         await expect(magic.sendCode).toBeHidden();
-        await expect(page.getByText(`Si ${email} tiene una cuenta, le enviamos un código`)).toBeVisible();
+        await expect(page.getByText(`Si ${email} está registrado, te enviamos un código`)).toBeVisible();
     });
 
     test('un código incorrecto no autentica', async ({ page, harness }) => {
@@ -51,7 +51,7 @@ test.describe('Entrar con un código por correo', () => {
 
         await magic.goto();
         await magic.requestCode(uniqueEmail('errata'));
-        await page.getByRole('button', { name: 'Pedir otro código o cambiar el correo' }).click();
+        await page.getByRole('button', { name: 'Cambiar correo' }).click();
 
         await expect(magic.sendCode).toBeVisible();
         const corrected = uniqueEmail('corregido');
@@ -61,7 +61,7 @@ test.describe('Entrar con un código por correo', () => {
 
     test('el enlace de vuelta lleva al login', async ({ page }) => {
         await new MagicLinkPage(page).goto();
-        await page.getByRole('link', { name: 'Volver al inicio de sesión' }).click();
+        await page.getByRole('link', { name: 'Volver al login normal' }).click();
 
         await expect(page).toHaveURL(/\/login$/);
     });

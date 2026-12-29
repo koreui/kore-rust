@@ -43,6 +43,10 @@ impl inertia::Middleware for HandleInertiaRequests {
         Ok(props! {
             name => organization_name().await,
             locale => lang::locale(),
+            kore_cookies => json!({
+                "kore_sidebar": request.cookie("kore_sidebar"),
+                "kore_theme": request.cookie("kore_theme"),
+            }),
             toggles => json!({
                 "invitations": toggles.invitations,
                 "passkeys": toggles.passkeys,

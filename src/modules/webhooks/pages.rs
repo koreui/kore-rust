@@ -12,7 +12,8 @@ use super::input::{StoreEndpoint, UpdateEndpoint};
 use super::listing::{DeliveryFilters, EndpointFilters, deliveries, endpoints, summary};
 use super::policy::WebhookEndpointPolicy;
 use crate::core::access::Choice;
-use crate::core::tables::PageSize;
+use crate::core::tables::TableQuery;
+use crate::core::toast;
 use crate::models::User;
 
 /// El secreto recién generado viaja sólo hasta la siguiente petición.
@@ -21,12 +22,12 @@ const SECRET: &str = "webhooks.secret";
 pub async fn index(
     actor: Authenticated<User>,
     Query(filters): Query<EndpointFilters>,
-    Query(page): Query<PageSize>,
+    Query(table): Query<TableQuery>,
 ) -> laravel::Result<Page> {
     actor.authorize(WebhookEndpointPolicy::view_any, ()).await?;
 
-    let endpoints = endpoints(&filters)
-        .paginate(page.rows())
+    let endpoints = endpoints(&table, &filters)
+        .paginate(table.rows())
         .await?
         .with_query_string()
         .map(|endpoint| {
@@ -42,7 +43,7 @@ pub async fn index(
             })
         });
 
-    Ok(inertia::render("webhooks/Index", props! { endpoints, filters }))
+    Ok(inertia::render("webhooks/Index", props! { endpoints }))
 }
 
 pub async fn create(actor: Authenticated<User>) -> laravel::Result<Page> {
@@ -65,7 +66,7 @@ pub async fn store(
     let endpoint = actions::create(input.into(), Some(actor.id)).await?;
 
     session.flash(SECRET, endpoint.secret.reveal()?);
-    inertia::flash("toast", lang::get!("Endpoint guardado correctamente."))?;
+    toast::success(lang::get!("Endpoint guardado correctamente."))?;
 
     Ok(redirect!(show, &endpoint))
 }
@@ -135,7 +136,7 @@ pub async fn edit(actor: Authenticated<User>, endpoint: WebhookEndpoint) -> lara
 pub async fn update(endpoint: WebhookEndpoint, Valid(input): Valid<UpdateEndpoint>) -> laravel::Result<Redirect> {
     let endpoint = actions::update(endpoint, input.into()).await?;
 
-    inertia::flash("toast", lang::get!("Endpoint guardado correctamente."))?;
+    toast::success(lang::get!("Endpoint guardado correctamente."))?;
 
     Ok(redirect!(show, &endpoint))
 }
@@ -145,7 +146,7 @@ pub async fn destroy(actor: Authenticated<User>, endpoint: WebhookEndpoint) -> l
 
     endpoint.delete().await?;
 
-    inertia::flash("toast", lang::get!("Endpoint eliminado."))?;
+    toast::success(lang::get!("Endpoint eliminado."))?;
 
     Ok(redirect!(index))
 }
@@ -160,7 +161,7 @@ pub async fn rotate_secret(
     let endpoint = actions::rotate_secret(endpoint).await?;
 
     session.flash(SECRET, endpoint.secret.reveal()?);
-    inertia::flash("toast", lang::get!("Cópialo ahora: no se vuelve a mostrar."))?;
+    toast::success(lang::get!("Cópialo ahora: no se vuelve a mostrar."))?;
 
     Ok(redirect!(show, &endpoint))
 }
@@ -173,9 +174,15 @@ pub async fn retry_delivery(
     actor.authorize(WebhookEndpointPolicy::update, &endpoint).await?;
 
     match requeue(&delivery).await? {
-        RetryOutcome::Queued => inertia::flash("toast", lang::get!("Entrega reencolada."))?,
-        RetryOutcome::AlreadyDone => inertia::flash("error", lang::get!("Esta entrega ya se había entregado."))?,
-        RetryOutcome::InProgress => inertia::flash("error", lang::get!("Esta entrega se está enviando ahora mismo."))?,
+        RetryOutcome::Queued => toast::success(lang::get!("Entrega reencolada."))?,
+        RetryOutcome::AlreadyDone => toast::warning(
+            lang::get!("Nada que reintentar"),
+            lang::get!("Esta entrega ya se había entregado."),
+        )?,
+        RetryOutcome::InProgress => toast::warning(
+            lang::get!("Nada que reintentar"),
+            lang::get!("Esta entrega se está enviando ahora mismo."),
+        )?,
     }
 
     Ok(Redirect::back())

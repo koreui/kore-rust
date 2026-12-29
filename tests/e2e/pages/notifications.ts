@@ -12,6 +12,11 @@ export class NotificationsPage extends App {
         return this.page.getByRole('main').getByRole('listitem').filter({ hasText: title });
     }
 
+    /** El `input` del interruptor está oculto: se pulsa su texto, como quien lo usa. */
+    async toggleUnread() {
+        await this.page.getByRole('main').getByText('Sólo sin leer', { exact: true }).click();
+    }
+
     markRead(title: string) {
         return this.item(title).getByRole('button', { name: 'Marcar leída' });
     }
@@ -25,7 +30,11 @@ export class PreferencesPage extends App {
     }
 
     channel(category: string, channel: string) {
-        return this.page.getByRole('group', { name: category }).getByRole('checkbox', { name: channel });
+        return this.page.getByRole('group', { name: category }).getByRole('switch', { name: channel });
+    }
+
+    async toggle(category: string, channel: string) {
+        await this.page.getByRole('group', { name: category }).getByText(channel, { exact: true }).click();
     }
 
     async save() {

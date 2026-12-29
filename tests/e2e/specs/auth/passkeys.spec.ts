@@ -51,7 +51,7 @@ test.describe('Passkeys', () => {
         await passkeys.logOut();
         errors.allow(/42\d.*\/passkeys\/login/);
         await login.passkey.click();
-        await expect(page.getByRole('alert')).toBeVisible();
+        await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
         await expect(page).toHaveURL(/\/login$/);
     });
 
@@ -65,7 +65,7 @@ test.describe('Passkeys', () => {
         await passkeys.goto();
         await passkeys.register(uniqueName('Rechazada'));
 
-        await expect(page.getByRole('alert')).toBeVisible();
+        await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
         await expect(passkeys.empty).toBeVisible();
     });
 });

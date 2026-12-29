@@ -1,3 +1,4 @@
+import type { KoreOptions } from '@kore-ui/vue';
 import type { Feature } from '@/types/generated/Feature';
 import type { Permission } from '@/types/generated/Permission';
 
@@ -51,6 +52,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             locale: string;
+            kore_cookies: KoreOptions['cookies'];
             toggles: Toggles;
             features: Record<Feature, boolean>;
             /** Falta sin sesión, sin correo verificado o con el módulo apagado. */
@@ -59,8 +61,7 @@ declare module '@inertiajs/core' {
             auth: AuthUser | null;
         };
         flashDataType: {
-            toast?: string;
-            error?: string;
+            toast?: { type: string; title: string; description: string };
         };
     }
 }

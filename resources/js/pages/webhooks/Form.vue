@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import Alert from '@/components/Alert.vue';
-import Button from '@/components/Button.vue';
-import CheckboxField from '@/components/CheckboxField.vue';
-import TextField from '@/components/TextField.vue';
+import {
+    KoreAlert,
+    KoreButton,
+    KoreCard,
+    KoreCheckboxGroup,
+    KoreInput,
+    KoreToggle,
+    provideKoreErrors,
+} from '@kore-ui/vue';
+import { Check } from '@lucide/vue';
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { buttonClass } from '@/lib/button';
 import { useT } from '@/lib/t';
 import type { Choice } from '@/types';
+
+defineOptions({ layout: AppLayout });
 
 interface Props {
     endpoint: { uuid: string; name: string; url: string; subscribed_events: string[]; active: boolean } | null;
@@ -24,7 +31,8 @@ const form = useForm({
     events: endpoint?.subscribed_events ?? ([] as string[]),
     active: endpoint?.active ?? true,
 });
-const eventsError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('events'))?.[1]);
+
+provideKoreErrors(() => form.errors);
 
 function submit() {
     if (endpoint) {
@@ -33,66 +41,88 @@ function submit() {
         form.post('/webhooks');
     }
 }
-
-function toggle(name: string, checked: boolean) {
-    form.events = checked ? [...form.events, name] : form.events.filter((value) => value !== name);
-}
 </script>
 
 <template>
-    <AppLayout :title="endpoint ? t('Editar endpoint') : t('Crear endpoint')">
-        <form class="grid max-w-xl gap-5" @submit.prevent="submit">
-            <TextField
-                v-model="form.name"
-                :label="t('Nombre')"
-                autocomplete="off"
-                required
-                :hint="t('Cómo se llama esta integración en la lista. No viaja en el webhook.')"
-                :error="form.errors.name"
-            />
-            <TextField
-                v-model="form.url"
-                :label="t('URL de destino')"
-                type="url"
-                autocomplete="off"
-                required
-                :hint="
-                    t(
-                        'Dónde se hace el POST. Tiene que ser https salvo en local: la firma protege la integridad, no la confidencialidad.',
-                    )
-                "
-                :error="form.errors.url"
-            />
+    <PageHeader :title="endpoint ? t('Editar endpoint') : t('Nuevo endpoint')" />
 
-            <fieldset class="grid gap-1" :aria-describedby="eventsError ? 'events-error' : undefined">
-                <legend class="mb-1 text-sm font-medium">{{ t('Eventos') }}</legend>
-                <CheckboxField
-                    v-for="{ value, label } in events"
-                    :key="value"
-                    :label="value === '*' ? t(label) : `${value} — ${t(label)}`"
-                    :model-value="form.events.includes(value)"
-                    @update:model-value="toggle(value, $event)"
+    <form @submit.prevent="submit">
+        <KoreCard :title="endpoint ? t('Editar endpoint') : t('Crear endpoint')" title-as="h2">
+            <div class="space-y-6">
+                <KoreInput
+                    v-model="form.name"
+                    name="name"
+                    :label="t('Nombre')"
+                    :hint="t('Cómo se llama esta integración en la lista. No viaja en el webhook.')"
+                    autocomplete="off"
+                    required
                 />
-                <p v-if="eventsError" id="events-error" class="text-sm text-danger">{{ eventsError }}</p>
-            </fieldset>
 
-            <CheckboxField
-                v-model="form.active"
-                :label="t('Activo')"
-                :hint="t('Un endpoint apagado no acumula cola: al volver a encenderlo no recibirá lo que se perdió.')"
-                :error="form.errors.active"
-            />
+                <KoreInput
+                    v-model="form.url"
+                    name="url"
+                    type="url"
+                    :label="t('URL de destino')"
+                    :hint="
+                        t(
+                            'Dónde se hace el POST. Tiene que ser https salvo en local: la firma protege la integridad, no la confidencialidad.',
+                        )
+                    "
+                    autocomplete="off"
+                    required
+                />
 
-            <Alert v-if="!endpoint" :title="t('El secreto se genera solo')">
-                {{ t('Al guardar verás la clave con la que se firman las entregas. Se muestra una sola vez.') }}
-            </Alert>
+                <div class="space-y-2">
+                    <span id="events-label" class="text-sm font-medium">{{ t('Eventos') }}</span>
+                    <p id="events-hint" class="text-sm text-kore-muted-fg">
+                        {{ t('Qué se le manda a este endpoint. El catálogo vive en src/config/webhooks.rs.') }}
+                    </p>
+                    <KoreCheckboxGroup
+                        v-model="form.events"
+                        name="events"
+                        aria-labelledby="events-label"
+                        aria-describedby="events-hint"
+                        :options="
+                            events.map(({ value, label }) => ({
+                                value,
+                                label: value === '*' ? t(label) : `${value} — ${t(label)}`,
+                            }))
+                        "
+                        class="rounded-md border border-kore-border p-4"
+                    />
+                </div>
 
-            <div class="flex gap-3">
-                <Button type="submit" :disabled="form.processing">{{ t('Guardar') }}</Button>
-                <Link :href="endpoint ? `/webhooks/${endpoint.uuid}` : '/webhooks'" :class="buttonClass('secondary')">
-                    {{ t('Cancelar') }}
-                </Link>
+                <KoreToggle
+                    v-model="form.active"
+                    name="active"
+                    :label="t('Activo')"
+                    :description="
+                        t('Un endpoint apagado no acumula cola: al volver a encenderlo no recibirá lo que se perdió.')
+                    "
+                />
+
+                <KoreAlert
+                    v-if="!endpoint"
+                    type="info"
+                    title-as="p"
+                    :title="t('El secreto se genera solo')"
+                    :description="
+                        t('Al guardar verás la clave con la que se firman las entregas. Se muestra una sola vez.')
+                    "
+                />
             </div>
-        </form>
-    </AppLayout>
+
+            <template #footer>
+                <div class="flex justify-end gap-2">
+                    <KoreButton
+                        :as="Link"
+                        :href="endpoint ? `/webhooks/${endpoint.uuid}` : '/webhooks'"
+                        variant="ghost"
+                        :label="t('Cancelar')"
+                    />
+                    <KoreButton type="submit" :icon="Check" :label="t('Guardar')" :loading="form.processing" />
+                </div>
+            </template>
+        </KoreCard>
+    </form>
 </template>

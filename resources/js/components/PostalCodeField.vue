@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, shallowRef } from 'vue';
-import SelectField from '@/components/SelectField.vue';
-import TextField from '@/components/TextField.vue';
+import { KoreInput, KoreSelect } from '@kore-ui/vue';
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
 import { useT } from '@/lib/t';
 import type { PostalCode } from '@/types';
 
@@ -15,8 +14,14 @@ const emit = defineEmits<{
 const t = useT();
 const postalCode = ref('');
 const found = shallowRef<PostalCode | null>(null);
-const settlement = ref('');
+const settlement = ref<string | null>(null);
 const error = ref<string>();
+const settlements = computed(() =>
+    (found.value?.settlements ?? []).map(({ name, type }) => ({
+        value: name,
+        label: type ? `${name} (${type})` : name,
+    })),
+);
 let request: AbortController | undefined;
 
 onBeforeUnmount(() => request?.abort());
@@ -28,7 +33,7 @@ async function lookup(typed: string) {
     request?.abort();
     postalCode.value = code;
     found.value = null;
-    settlement.value = '';
+    settlement.value = null;
     error.value = undefined;
 
     if (!/^\d{5}$/.test(code)) {
@@ -57,7 +62,7 @@ async function lookup(typed: string) {
         const only = data.settlements.length === 1 ? data.settlements[0].name : null;
 
         found.value = data;
-        settlement.value = only ?? '';
+        settlement.value = only;
         emit('resolved', { ...data, settlement: only });
     } catch {
         if (!controller.signal.aborted) {
@@ -66,40 +71,48 @@ async function lookup(typed: string) {
     }
 }
 
-function select(name: string) {
-    settlement.value = name;
-    emit('settlementSelected', name || null);
+function select(name: string | null | undefined) {
+    settlement.value = name || null;
+    emit('settlementSelected', settlement.value);
 }
 </script>
 
 <template>
     <div class="grid gap-4 sm:grid-cols-2">
-        <TextField
-            :label="t('Código postal')"
+        <KoreInput
             :model-value="postalCode"
+            :label="t('Código postal')"
             placeholder="01000"
             inputmode="numeric"
             :maxlength="5"
             autocomplete="postal-code"
             :error="error"
-            @update:model-value="lookup"
+            @update:model-value="lookup(String($event ?? ''))"
         />
-        <SelectField :label="t('Colonia')" :model-value="settlement" :disabled="!found" @update:model-value="select">
-            <option value="">{{ t('Elige una colonia') }}</option>
-            <option v-for="{ name, type } in found?.settlements" :key="`${name}-${type}`" :value="name">
-                {{ type ? `${name} (${type})` : name }}
-            </option>
-        </SelectField>
 
-        <dl v-if="found" class="grid grid-cols-[auto_1fr] gap-x-2 text-sm text-muted sm:col-span-2">
-            <dt class="font-medium text-ink">{{ t('Municipio') }}</dt>
-            <dd>{{ found.municipality }}</dd>
-            <dt class="font-medium text-ink">{{ t('Entidad federativa') }}</dt>
-            <dd>{{ found.state.name }}</dd>
-            <template v-if="found.city">
-                <dt class="font-medium text-ink">{{ t('Ciudad') }}</dt>
-                <dd>{{ found.city }}</dd>
-            </template>
-        </dl>
+        <KoreSelect
+            :model-value="settlement"
+            native
+            :label="t('Colonia')"
+            :options="settlements"
+            :placeholder="t('Elige una colonia')"
+            :disabled="!found"
+            @update:model-value="select"
+        />
+
+        <div v-if="found" class="text-sm text-kore-muted-fg sm:col-span-2">
+            <p>
+                <span class="font-medium text-kore-fg">{{ t('Municipio') }}:</span>
+                {{ found.municipality }}
+            </p>
+            <p>
+                <span class="font-medium text-kore-fg">{{ t('Entidad federativa') }}:</span>
+                {{ found.state.name }}
+            </p>
+            <p v-if="found.city">
+                <span class="font-medium text-kore-fg">{{ t('Ciudad') }}:</span>
+                {{ found.city }}
+            </p>
+        </div>
     </div>
 </template>

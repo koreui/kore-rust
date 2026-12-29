@@ -1,29 +1,46 @@
 <script setup lang="ts">
-import { Form, Link } from '@inertiajs/vue3';
-import Button from '@/components/Button.vue';
-import TextField from '@/components/TextField.vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import { KoreInput, provideKoreErrors } from '@kore-ui/vue';
+import { Mail } from '@lucide/vue';
+import AuthCard from '@/components/AuthCard.vue';
+import AuthSubmit from '@/components/AuthSubmit.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { useT } from '@/lib/t';
 
+defineOptions({ layout: AuthLayout });
+
 const t = useT();
+const form = useForm({ email: '' });
+
+provideKoreErrors(() => form.errors);
 </script>
 
 <template>
-    <AuthLayout :title="t('Recuperar contraseña')" :description="t('Te enviaremos un enlace para elegir una nueva.')">
-        <Form v-slot="{ errors, processing }" action="/forgot-password" method="post" class="grid gap-4">
-            <TextField
-                :label="t('Correo electrónico')"
+    <AuthCard
+        :title="t('Recuperar contraseña')"
+        :description="t('Te enviaremos un enlace para restablecerla.')"
+        status-type="success"
+    >
+        <form class="space-y-4" @submit.prevent="form.post('/forgot-password')">
+            <KoreInput
+                v-model="form.email"
                 name="email"
                 type="email"
+                :label="t('Correo electrónico')"
+                placeholder="tu@email.com"
+                :icon="Mail"
                 autocomplete="username"
                 required
-                :error="errors.email"
+                autofocus
             />
-            <Button type="submit" :disabled="processing">{{ t('Enviar enlace') }}</Button>
-        </Form>
+
+            <AuthSubmit :processing="form.processing">{{ t('Enviar enlace') }}</AuthSubmit>
+        </form>
 
         <template #footer>
-            <Link href="/login" class="underline">{{ t('Volver al inicio de sesión') }}</Link>
+            <Link href="/login" class="font-medium text-kore-muted-fg hover:text-kore-fg">
+                <span aria-hidden="true">←</span> {{ t('Volver al login') }}
+            </Link>
         </template>
-    </AuthLayout>
+    </AuthCard>
 </template>

@@ -1,6 +1,6 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { DEFAULT_PASSWORD, SEEDED_INVITATION_CODE } from '../support/users';
-import { App } from './app';
+import { App, fieldByLabel } from './app';
 
 interface Registration {
     name: string;
@@ -10,8 +10,15 @@ interface Registration {
     invitationCode?: string;
 }
 
-export class LoginPage extends App {
-    readonly heading = this.title('Iniciar sesión');
+/** Las pantallas de acceso enseñan sus avisos dentro de la tarjeta, no en un toast. */
+class AccessPage extends App {
+    notice(text: string) {
+        return this.page.getByRole('main').getByRole('status').filter({ hasText: text });
+    }
+}
+
+export class LoginPage extends AccessPage {
+    readonly heading = this.title('Bienvenido de vuelta');
     readonly submit = this.page.getByRole('button', { name: 'Entrar', exact: true });
     readonly passkey = this.page.getByRole('button', { name: 'Entrar con passkey' });
 
@@ -21,12 +28,12 @@ export class LoginPage extends App {
 
     async login(email: string, password: string) {
         await this.page.getByLabel('Correo electrónico').fill(email);
-        await this.page.getByLabel('Contraseña', { exact: true }).fill(password);
+        await fieldByLabel(this.page, 'Contraseña').fill(password);
         await this.submit.click();
     }
 }
 
-export class RegisterPage extends App {
+export class RegisterPage extends AccessPage {
     async goto() {
         await this.page.goto('/register');
     }
@@ -40,7 +47,7 @@ export class RegisterPage extends App {
     }: Registration) {
         await this.page.getByLabel('Nombre completo').fill(name);
         await this.page.getByLabel('Correo electrónico').fill(email);
-        await this.page.getByLabel('Contraseña', { exact: true }).fill(password);
+        await fieldByLabel(this.page, 'Contraseña').fill(password);
         await this.page.getByLabel('Confirmar contraseña').fill(confirmation);
         await this.page.getByLabel('Código de invitación').fill(invitationCode);
         await this.page.getByRole('button', { name: 'Crear cuenta' }).click();
@@ -68,7 +75,7 @@ export class MagicLinkPage extends App {
 
 /** Las pantallas que piden la contraseña antes de abrirse pasan por aquí. */
 export async function confirmPassword(page: Page, password = DEFAULT_PASSWORD) {
-    await page.getByLabel('Contraseña', { exact: true }).fill(password);
+    await fieldByLabel(page, 'Contraseña').fill(password);
     await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
 }
 
@@ -92,12 +99,12 @@ export class PasskeysPage extends App {
 
     async remove(device: string) {
         await this.page.getByRole('button', { name: `Eliminar ${device}` }).click();
-        await this.dialog(`¿Eliminar la passkey «${device}»?`).getByRole('button', { name: 'Eliminar' }).click();
+        await this.confirmation(`¿Eliminar la passkey «${device}»?`).getByRole('button', { name: 'Eliminar' }).click();
     }
 }
 
 export class TwoFactorPage extends App {
-    readonly code = this.page.getByLabel('Código', { exact: true });
+    readonly code = fieldByLabel(this.page, 'Código');
     readonly recoveryCodes = this.page.getByRole('main').getByRole('listitem');
 
     async goto() {
@@ -109,7 +116,7 @@ export class TwoFactorPage extends App {
     async start() {
         await this.page.getByRole('button', { name: 'Activar' }).click();
 
-        return (await this.page.locator('code').textContent()) ?? '';
+        return (await this.page.getByRole('main').locator('code').textContent()) ?? '';
     }
 
     async confirm(code: string) {
@@ -120,7 +127,13 @@ export class TwoFactorPage extends App {
     /** El reto que aparece al entrar. */
     async answer(code: string) {
         await this.code.fill(code);
-        await this.page.getByRole('button', { name: 'Continuar' }).click();
+        await this.page.getByRole('button', { name: 'Verificar' }).click();
+    }
+
+    async answerWithRecovery(code: string) {
+        await this.page.getByRole('button', { name: 'Usar código de recuperación' }).click();
+        await fieldByLabel(this.page, 'Código de recuperación').fill(code);
+        await this.page.getByRole('button', { name: 'Verificar' }).click();
     }
 }
 
@@ -146,11 +159,14 @@ export class InvitationsPage extends App {
         await this.page.getByLabel('Nota').fill(note);
         await this.page.getByRole('button', { name: 'Crear invitación' }).click();
 
-        return (await this.page.locator('code').textContent()) ?? '';
+        return this.page.getByLabel('Código', { exact: true }).inputValue();
     }
 
     async revoke(code: string) {
-        await this.page.getByRole('button', { name: `Revocar ${code}` }).click();
-        await this.dialog(`¿Revocar el código ${code}?`).getByRole('button', { name: 'Revocar' }).click();
+        const question = this.confirmation('¿Revocar este código?');
+
+        await this.row(code).getByRole('button', { name: 'Revocar' }).click();
+        await expect(question).toContainText(code);
+        await question.getByRole('button', { name: 'Revocar' }).click();
     }
 }

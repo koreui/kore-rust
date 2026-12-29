@@ -1,33 +1,43 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import Badge from '@/components/Badge.vue';
-import Button from '@/components/Button.vue';
-import Card from '@/components/Card.vue';
+import { KoreBadge, KoreButton, KoreCard } from '@kore-ui/vue';
+import { visitAsync } from '@kore-ui/vue/inertia';
+import { Ban, CircleCheck } from '@lucide/vue';
 import { useT } from '@/lib/t';
 import type { AccountState } from '@/types';
 
-const colors = { pending: 'warning', active: 'success', suspended: 'danger' } as const;
+const colors = { pending: 'warning', active: 'success', suspended: 'destructive' } as const;
 
-const { userId, status } = defineProps<{ userId: number; status: AccountState }>();
+const { userId } = defineProps<{ userId: number; status: AccountState }>();
 
 const t = useT();
-const next = computed(() => (status.value === 'active' ? 'suspended' : 'active'));
 
-function change() {
-    router.put(`/users/${userId}/status`, { status: next.value }, { preserveScroll: true });
+function change(status: 'active' | 'suspended') {
+    return visitAsync((visit) => router.put(`/users/${userId}/status`, { status }, { preserveScroll: true, ...visit }));
 }
 </script>
 
 <template>
-    <Card :title="t('Estado de la cuenta')" :description="t('Quien no está activo no puede usar la aplicación.')">
-        <template #actions>
-            <Badge :color="colors[status.value]">{{ t(status.label) }}</Badge>
-        </template>
+    <KoreCard
+        :title="t('Estado de la cuenta')"
+        title-as="h2"
+        :subtitle="t('Quien no está activo no puede usar la aplicación.')"
+    >
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <KoreBadge :color="colors[status.value]" :label="t(status.label)" size="lg" />
 
-        <Button v-if="status.can_change" :variant="next === 'active' ? 'primary' : 'danger'" @click="change">
-            {{ next === 'active' ? t('Activar cuenta') : t('Suspender cuenta') }}
-        </Button>
-        <p v-else class="text-sm text-muted">{{ t('No puedes cambiar el estado de tu propia cuenta.') }}</p>
-    </Card>
+            <p v-if="!status.can_change" class="text-sm text-kore-muted-fg">
+                {{ t('No puedes cambiar el estado de tu propia cuenta.') }}
+            </p>
+            <KoreButton
+                v-else-if="status.value === 'active'"
+                :icon="Ban"
+                color="destructive"
+                variant="outline"
+                :label="t('Suspender')"
+                :action="() => change('suspended')"
+            />
+            <KoreButton v-else :icon="CircleCheck" :label="t('Activar')" :action="() => change('active')" />
+        </div>
+    </KoreCard>
 </template>

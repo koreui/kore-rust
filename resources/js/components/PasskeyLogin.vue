@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Passkeys } from '@laravel/passkeys';
+import { KoreAlert } from '@kore-ui/vue';
+import { KeyRound } from '@lucide/vue';
 import { ref } from 'vue';
-import Alert from '@/components/Alert.vue';
-import Button from '@/components/Button.vue';
+import AuthOption from '@/components/AuthOption.vue';
 import { usePasskeyError } from '@/lib/passkeys';
 import { useT } from '@/lib/t';
 
@@ -26,8 +27,11 @@ async function signIn() {
 </script>
 
 <template>
-    <div class="grid gap-2">
-        <Button variant="secondary" :disabled="busy" @click="signIn">{{ t('Entrar con passkey') }}</Button>
-        <Alert v-if="error" type="danger">{{ error }}</Alert>
+    <div>
+        <AuthOption :disabled="busy" @click="signIn">
+            <KeyRound aria-hidden="true" class="size-4" />
+            {{ t('Entrar con passkey') }}
+        </AuthOption>
+        <KoreAlert v-if="error" type="destructive" live="assertive" :description="error" class="mt-2" />
     </div>
 </template>

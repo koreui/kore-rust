@@ -9,6 +9,7 @@ use super::{actions, preferences};
 use crate::core::access::Choice;
 use crate::core::contracts::notifications::NotificationCategory;
 use crate::core::inbox::{Bell, Notice};
+use crate::core::toast;
 use crate::models::{Notification, NotificationPolicy, User};
 
 pub async fn index(user: Authenticated<User>, Query(filters): Query<InboxFilters>) -> laravel::Result<Page> {
@@ -47,7 +48,7 @@ pub async fn read(user: Authenticated<User>, notification: Notification) -> lara
 pub async fn read_all(user: Authenticated<User>) -> laravel::Result<Redirect> {
     actions::mark_all_read(&user).await?;
 
-    inertia::flash("toast", lang::get!("Marcamos tus notificaciones como leídas."))?;
+    toast::success(lang::get!("Marcamos tus notificaciones como leídas."))?;
 
     Ok(Redirect::back())
 }
@@ -75,7 +76,7 @@ pub async fn update_preferences(
     })
     .await?;
 
-    inertia::flash("toast", lang::get!("Guardamos tus preferencias."))?;
+    toast::success(lang::get!("Guardamos tus preferencias."))?;
 
     Ok(Redirect::back())
 }

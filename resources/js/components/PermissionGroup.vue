@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { KoreCheckbox } from '@kore-ui/vue';
 import { computed } from 'vue';
-import CheckboxField from '@/components/CheckboxField.vue';
 import { useT } from '@/lib/t';
 import type { Choice, Permission } from '@/types';
 
@@ -22,25 +22,26 @@ const allChecked = computed(() => editable.value.every((value) => isChecked(valu
 
 <template>
     <div role="group" :aria-label="t(module)" class="p-4">
-        <div class="flex min-h-6 items-center justify-between gap-3 text-sm">
-            <p class="font-semibold">{{ t(module) }}</p>
-            <button
-                v-if="editable.length > 1"
-                type="button"
-                class="cursor-pointer text-accent underline"
-                @click="emit('toggle', editable, !allChecked)"
-            >
-                {{ allChecked ? t('Quitar todos') : t('Marcar todos') }}
-            </button>
-        </div>
-        <div class="mt-1 grid gap-x-4 sm:grid-cols-2">
-            <CheckboxField
+        <!-- El nombre del módulo marca o quita todos los suyos. -->
+        <button
+            v-if="editable.length > 1"
+            type="button"
+            class="cursor-pointer text-sm font-semibold hover:underline"
+            :title="allChecked ? t('Quitar todos') : t('Marcar todos')"
+            @click="emit('toggle', editable, !allChecked)"
+        >
+            {{ t(module) }}
+        </button>
+        <p v-else class="text-sm font-semibold">{{ t(module) }}</p>
+
+        <div class="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
+            <KoreCheckbox
                 v-for="{ value, label } in permissions"
                 :key="value"
                 :label="t(label)"
                 :model-value="isChecked(value)"
                 :disabled="!isEditable(value)"
-                @update:model-value="emit('toggle', [value], $event)"
+                @update:model-value="emit('toggle', [value], $event === true)"
             />
         </div>
     </div>

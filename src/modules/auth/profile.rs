@@ -4,6 +4,7 @@ use laravel::lang;
 use laravel::model::update;
 use laravel::prelude::*;
 
+use crate::core::toast;
 use crate::models::User;
 
 #[laravel::input]
@@ -23,8 +24,9 @@ pub struct UpdateProfile {
     email: String,
 }
 
-pub async fn edit(user: Authenticated<User>) -> Page {
-    inertia::render("auth/Profile", props! { name => &user.name, email => &user.email })
+/// Los datos de la cuenta ya van en `auth`. Una prop `name` pisaría el nombre de la aplicación.
+pub async fn edit(_user: Authenticated<User>) -> Page {
+    inertia::render("auth/Profile", props! {})
 }
 
 pub async fn update(
@@ -44,7 +46,7 @@ pub async fn update(
         verification.send_link(&user).await?;
     }
 
-    inertia::flash("toast", lang::get!("Perfil actualizado."))?;
+    toast::success(lang::get!("Perfil actualizado."))?;
 
     Ok(Redirect::back())
 }

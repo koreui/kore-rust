@@ -28,10 +28,11 @@ export interface NavigationItem {
 
 /** Alimenta la barra lateral y el buscador. Los módulos añaden aquí sus pantallas. */
 export const navigation: NavigationItem[] = [
-    { group: 'General', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
+    { group: 'Workspace', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
     { group: 'Gestión', label: 'Usuarios', href: '/users', icon: Users, permission: 'users.view' },
+    { group: 'Gestión', label: 'Ajustes', href: '/settings', icon: Settings, permission: 'settings.manage' },
     {
-        group: 'Gestión',
+        group: 'Accesos',
         label: 'Invitaciones',
         href: '/invitations',
         icon: Ticket,
@@ -56,7 +57,6 @@ export const navigation: NavigationItem[] = [
     },
     { group: 'Cuenta', label: 'Passkeys', href: '/user/passkeys', icon: KeyRound, toggle: 'passkeys' },
     { group: 'Sistema', label: 'Documentación', href: '/docs', icon: BookOpen, toggle: 'docs' },
-    { group: 'Gestión', label: 'Ajustes', href: '/settings', icon: Settings, permission: 'settings.manage' },
     { group: 'Sistema', label: 'API', href: '/api/docs', icon: Braces, toggle: 'api_docs', superadmin: true },
     { group: 'Sistema', label: 'Salud del sistema', href: '/health', icon: Activity, superadmin: true },
 ];

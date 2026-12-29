@@ -6,7 +6,7 @@ Punto de partida: `kore-laravel` (Laravel 13, Livewire, 62 reglas de arquitectur
 
 | En kore-laravel | En Kore Rust | Motivo |
 | --- | --- | --- |
-| Livewire + kore-ui | Inertia + Vue 3 | No hay Livewire; Inertia es la vía oficial de Laravel Rust. Su proyecto nuevo trae React: lo que venga de él hay que pasarlo a Vue |
+| Livewire + kore-ui | Inertia + Vue 3 + `@kore-ui/vue` | No hay Livewire; Inertia es la vía oficial de Laravel Rust. La interfaz es la misma: `@kore-ui/vue` es kore-ui para Vue. El proyecto nuevo de Laravel Rust trae React: lo que venga de él hay que pasarlo a Vue |
 | Roles y permisos en tablas (spatie) | Enums `Role` y `Permission` | Un permiso mal escrito no compila y TypeScript recibe los mismos tipos |
 | Una clase Action por caso de uso | Funciones en `actions.rs` | Sin contenedor que resolver, la clase no aporta nada |
 | DTO, Form Request y Form de Livewire | Un struct `#[laravel::input]` | Valida, autoriza y tipa a la vez |

@@ -201,7 +201,7 @@ async fn the_list_links_every_avatar(app: Application) -> laravel::Result<()> {
         .store(&user.file_owner(), png("a.png"), &avatar(), admin.id)
         .await?;
 
-    app.get("/users?search=grace")
+    app.get("/users?q=grace")
         .acting_as(&admin)
         .await
         .assert_inertia()
