@@ -33,11 +33,25 @@ updates:
               update-types:
                   - minor
                   - patch
+      ignore:
+          # Ni Vue ni vue-tsc funcionan todavía con TypeScript 7.
+          - dependency-name: typescript
+            update-types: ['version-update:semver-major']
+          # Va con la versión de Node del Dockerfile y de la CI: se suben juntas.
+          - dependency-name: '@types/node'
+            update-types: ['version-update:semver-major']
+          # Pide una versión exacta de `vite`, que hay que cambiar también en `overrides`.
+          - dependency-name: vite-plus
+          - dependency-name: vite
 
     - package-ecosystem: docker
       directory: /
       schedule:
           interval: weekly
+      ignore:
+          # Se sube a la vez en el Dockerfile, la CI, los tipos y el README.
+          - dependency-name: node
+            update-types: ['version-update:semver-major']
       commit-message:
           prefix: chore(deps)
 
