@@ -2,6 +2,6 @@
 
 /**
  * La clave con la que se pregunta por una feature: `require_feature(Feature::Reports)` en una ruta
- * y `<Feature name="reports">` en React.
+ * y `<Feature name="reports">` en Vue.
  */
 export type Feature = "reports" | "exports" | "api_webhooks";

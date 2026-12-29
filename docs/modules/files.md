@@ -44,7 +44,7 @@ files.history(&owner, &slot).await?;
 - La librería no autoriza: hazlo con la policy del dueño antes de guardar o de emitir una URL.
 - Al borrar a un dueño, un listener de `Deleted<Modelo>` con `at_dispatch` llama a `delete_for`, para que los dos borrados se confirmen juntos. El de las cuentas está en `src/modules/users/listeners.rs`.
 
-En React, `SlotUpload` (`@/components/slot-upload`) sube con `POST` en el campo `file` y retira con `DELETE` sobre la misma URL. El ejemplo completo es el avatar: `src/modules/users/avatar.rs`.
+En Vue, `SlotUpload` (`@/components/SlotUpload.vue`) sube con `POST` en el campo `file` y retira con `DELETE` sobre la misma URL. El ejemplo completo es el avatar: `src/modules/users/avatar.rs`.
 
 ## Miniaturas
 

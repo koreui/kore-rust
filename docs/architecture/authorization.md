@@ -21,7 +21,7 @@ impl UserPolicy {
 
 Se aplica en el cuerpo, con `#[validate(authorize(UserPolicy::update, route))]`, o en el handler, con `actor.authorize(UserPolicy::view_any, ()).await?`. Una entrada que no declara quién puede usarla no compila.
 
-En React, `useCan()` muestra u oculta. No protege nada: la petición la comprueba la policy.
+En Vue, `useCan()` muestra u oculta. No protege nada: la petición la comprueba la policy.
 
 ## Límites
 

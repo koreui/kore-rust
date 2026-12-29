@@ -329,7 +329,7 @@ fn pdf_sheets_are_self_contained() {
 fn tests_use_accessible_locators() {
     assert_none(
         "R37: usa data-testid",
-        matches(files_with("resources/js", &["tsx", "ts"]), r"data-testid"),
+        matches(files_with("resources/js", &["vue", "ts"]), r"data-testid"),
     );
     assert_none(
         "R38: espera un tiempo fijo",
@@ -341,7 +341,7 @@ fn tests_use_accessible_locators() {
 fn texts_are_not_interpolated() {
     assert_none(
         "R34: interpola dentro de t()",
-        matches(files_with("resources/js", &["tsx", "ts"]), r"\bt\(\s*`"),
+        matches(files_with("resources/js", &["vue", "ts"]), r"\bt\(\s*`"),
     );
 }
 
@@ -353,7 +353,7 @@ fn every_text_is_translated() {
     let sources = [
         ("src", "rs", format!(r"lang::get!\(\s*{DOUBLE}")),
         ("resources/views", "html", format!(r"__\(\s*{DOUBLE}")),
-        ("resources/js", "tsx", format!(r"\bt\(\s*{SINGLE}")),
+        ("resources/js", "vue", format!(r"\bt\(\s*{SINGLE}")),
         ("resources/js", "ts", format!(r"\bt\(\s*{SINGLE}")),
         // Textos que se declaran en una tabla y se traducen al pintarla...
         (
@@ -362,8 +362,8 @@ fn every_text_is_translated() {
             format!(r"\b(?:group|label|description):\s*{SINGLE}"),
         ),
         (
-            "resources/js/pages",
-            "tsx",
+            "resources/js",
+            "vue",
             format!(r"\b(?:name|label|description):\s*{SINGLE}"),
         ),
     ];

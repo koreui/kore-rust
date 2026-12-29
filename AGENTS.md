@@ -1,6 +1,6 @@
 # Kore Rust
 
-Boilerplate de Laravel Rust: monolito modular con Inertia, React, TypeScript y Tailwind. El qué y el porqué están en `docs/decisiones.md`; lo pendiente, en `docs/hoja-de-ruta.md`.
+Boilerplate de Laravel Rust: monolito modular con Inertia, Vue 3, TypeScript y Tailwind. El qué y el porqué están en `docs/decisiones.md`; lo pendiente, en `docs/hoja-de-ruta.md`.
 
 ## Project Layout
 
@@ -20,7 +20,7 @@ Boilerplate de Laravel Rust: monolito modular con Inertia, React, TypeScript y T
 El catálogo completo, con quién verifica cada una, está en `docs/architecture/rules.md`; se citan por número (R25). Una excepción la aprueba una persona, nunca el agente (R44). Las esenciales:
 
 - `core` y `models` no importan `modules`. Un módulo declara sus archivos con `mod` privado; sólo `events` puede ser `pub`.
-- Quien decide un acceso es la policy. `useCan()` en React sólo muestra u oculta.
+- Quien decide un acceso es la policy. `useCan()` en Vue sólo muestra u oculta.
 - Nadie concede un rol o permiso que no tiene: toda escritura de roles pasa por `User::can_grant`.
 - Página y API comparten `input.rs`, `actions.rs` y `listing.rs`; los handlers sólo traducen HTTP.
 - Las variables de entorno se leen en `src/config`. Sin `unwrap`, `expect` ni `panic!` fuera de los tests (lo impide clippy).
@@ -33,7 +33,7 @@ El catálogo completo, con quién verifica cada una, está en `docs/architecture
 - Check architecture rules: `cargo run -- arch:check [filter]`
 - Lint Rust: `cargo clippy --all-targets`
 - Format Rust: `cargo fmt`
-- Typecheck frontend: `npm run types:check`
+- Typecheck frontend: `npm run types:check` (the only check that sees type errors inside `.vue` files)
 - Lint/format frontend: `npm run check` / `npm run check:fix`
 - Run browser tests: `npm run e2e` (one file: `npm run e2e -- tests/e2e/specs/users`); it wipes `kore_rust_e2e`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
@@ -62,5 +62,5 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `ai-sdk` — AI agents, tools, structured output, streaming chat, conversations, embeddings, media generation, classification, and AI fakes.
 - `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
+- `inertia-frontend` — Building Inertia v3 + Vue 3 + TypeScript pages, forms, shared props, and Vite Plus assets.
 - `upgrading-laravel-rust` — Upgrading `laravel-rust` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.

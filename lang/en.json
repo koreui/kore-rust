@@ -258,7 +258,7 @@
     "Marcar todas como leídas": "Mark all as read",
     "Marcar todos": "Select all",
     "Mi perfil": "My profile",
-    "Monolito modular con Inertia, React y PostgreSQL. Trae hechas las cuentas, los permisos y la API; lo demás se enciende cuando hace falta.": "Modular monolith with Inertia, React and PostgreSQL. Accounts, permissions and the API are ready; turn on the rest when you need it.",
+    "Monolito modular con Inertia, Vue y PostgreSQL. Trae hechas las cuentas, los permisos y la API; lo demás se enciende cuando hace falta.": "Modular monolith with Inertia, Vue and PostgreSQL. Accounts, permissions and the API are ready; turn on the rest when you need it.",
     "Mostrando :from a :to de :total resultados": "Showing :from to :to of :total results",
     "Mostrar": "Show",
     "Municipio": "Municipality",
