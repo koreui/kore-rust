@@ -60,7 +60,7 @@ async fn the_list_filters_and_hides_superadmins(app: Application) -> laravel::Re
         .create()
         .await?;
 
-    app.get("/users?search=grace&role=Usuario")
+    app.get("/users?q=grace&role=Usuario")
         .acting_as(&admin)
         .await
         .assert_inertia()
@@ -363,7 +363,7 @@ async fn the_pages_keep_the_filters_and_the_offered_size(app: Application) -> la
         .create()
         .await?;
 
-    app.get("/users?search=Paginada&sort=name&per_page=10")
+    app.get("/users?q=Paginada&sort=name&per_page=10")
         .acting_as(&admin)
         .await
         .assert_inertia()
@@ -371,7 +371,7 @@ async fn the_pages_keep_the_filters_and_the_offered_size(app: Application) -> la
         .equals("users.total", 11)
         .equals("users.per_page", 10)
         .satisfies("users.links.2.url", |url: String| {
-            ["search=Paginada", "sort=name", "per_page=10", "page=2"]
+            ["q=Paginada", "sort=name", "per_page=10", "page=2"]
                 .iter()
                 .all(|part| url.contains(part))
         });
@@ -396,11 +396,12 @@ async fn the_table_sorts_by_its_columns(app: Application) -> laravel::Result<()>
     }
 
     for (query, first) in [
-        ("sort=name&ascending=true", "Ana"),
-        ("sort=id&ascending=true", "Beatriz"),
-        ("sort=name", "Beatriz"),
+        ("sort=name", "Ana"),
+        ("sort=id", "Beatriz"),
+        ("sort=-name,id", "Beatriz"),
+        ("sort=password,-name", "Beatriz"),
     ] {
-        app.get(format!("/users?search=tabla.example&{query}"))
+        app.get(format!("/users?q=tabla.example&{query}"))
             .acting_as(&admin)
             .await
             .assert_inertia()

@@ -1,6 +1,6 @@
 # Kore Rust
 
-Boilerplate de Laravel Rust: monolito modular con Inertia, Vue 3, TypeScript y Tailwind. El qué y el porqué están en `docs/decisiones.md`; lo pendiente, en `docs/hoja-de-ruta.md`.
+Boilerplate de Laravel Rust: monolito modular con Inertia, Vue 3, TypeScript, Tailwind y `@kore-ui/vue`. El qué y el porqué están en `docs/decisiones.md`; lo pendiente, en `docs/hoja-de-ruta.md`.
 
 ## Project Layout
 

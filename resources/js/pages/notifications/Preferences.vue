@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
+import { KoreAlert, KoreButton, KoreCard, KoreToggle, provideKoreErrors } from '@kore-ui/vue';
+import { ArrowLeft, Check } from '@lucide/vue';
 import { computed } from 'vue';
-import Alert from '@/components/Alert.vue';
-import Button from '@/components/Button.vue';
-import Card from '@/components/Card.vue';
-import CheckboxField from '@/components/CheckboxField.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { buttonClass } from '@/lib/button';
 import { useT } from '@/lib/t';
 import type { NotificationCategory } from '@/types/generated/NotificationCategory';
+
+defineOptions({ layout: AppLayout });
 
 interface Preference {
     category: NotificationCategory;
@@ -23,6 +23,8 @@ const { preferences, push_available } = defineProps<{ preferences: Preference[];
 const t = useT();
 const form = useForm({ preferences });
 
+provideKoreErrors(() => form.errors);
+
 const channels = computed(() => [
     { channel: 'in_app' as const, label: t('En la bandeja') },
     { channel: 'mail' as const, label: t('Correo') },
@@ -31,41 +33,59 @@ const channels = computed(() => [
 </script>
 
 <template>
-    <AppLayout :title="t('Preferencias de notificación')">
-        <template #actions>
-            <Link href="/notifications" :class="buttonClass('secondary')">{{ t('Volver a la bandeja') }}</Link>
-        </template>
+    <PageHeader :title="t('Preferencias de notificación')">
+        <KoreButton
+            :as="Link"
+            href="/notifications"
+            :label="t('Volver a la bandeja')"
+            :icon="ArrowLeft"
+            variant="ghost"
+        />
+    </PageHeader>
 
-        <form @submit.prevent="form.put('/notifications/preferences', { preserveScroll: true })">
-            <Card :title="t('Canales')" :description="t('Elige de qué te avisamos y por dónde.')">
+    <form @submit.prevent="form.put('/notifications/preferences', { preserveScroll: true })">
+        <KoreCard
+            title-as="h2"
+            :title="t('Preferencias de notificación')"
+            :subtitle="t('Elige de qué te avisamos y por dónde.')"
+        >
+            <div class="space-y-4">
                 <fieldset
-                    v-for="preference in form.preferences"
+                    v-for="(preference, index) in form.preferences"
                     :key="preference.category"
-                    class="rounded-md border border-line px-4 pb-2"
+                    class="rounded-kore-lg border border-kore-border p-4"
                 >
-                    <legend class="px-1 text-sm font-medium">{{ preference.label }}</legend>
-                    <div class="grid gap-x-4 sm:grid-cols-3">
-                        <CheckboxField
+                    <legend class="px-1 font-medium text-kore-fg">{{ preference.label }}</legend>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <KoreToggle
                             v-for="{ channel, label } in channels"
                             :key="channel"
                             v-model="preference[channel]"
+                            :name="`preferences.${index}.${channel}`"
                             :label="label"
                         />
                     </div>
                 </fieldset>
 
-                <Alert v-if="!push_available" :title="t('Canales disponibles')">
+                <KoreAlert v-if="!push_available" type="info" title-as="h3" :title="t('Canales disponibles')">
                     {{
                         t(
                             'Los avisos llegan a tu bandeja y, si lo pides, por correo. Las notificaciones push necesitan el módulo de dispositivos.',
                         )
                     }}
-                </Alert>
+                </KoreAlert>
+            </div>
 
+            <template #footer>
                 <div class="flex justify-end">
-                    <Button type="submit" :disabled="form.processing">{{ t('Guardar preferencias') }}</Button>
+                    <KoreButton
+                        type="submit"
+                        :icon="Check"
+                        :label="t('Guardar preferencias')"
+                        :loading="form.processing"
+                    />
                 </div>
-            </Card>
-        </form>
-    </AppLayout>
+            </template>
+        </KoreCard>
+    </form>
 </template>

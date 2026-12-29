@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { KoreButton, KoreCard, KoreInput, KorePassword, KoreSelect, provideKoreErrors } from '@kore-ui/vue';
+import { Check } from '@lucide/vue';
 import { computed } from 'vue';
 import AccountStatusCard from '@/components/AccountStatusCard.vue';
-import Button from '@/components/Button.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import PermissionGroup from '@/components/PermissionGroup.vue';
-import SelectField from '@/components/SelectField.vue';
 import SlotUpload from '@/components/SlotUpload.vue';
-import TextField from '@/components/TextField.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { buttonClass } from '@/lib/button';
 import { useT } from '@/lib/t';
 import { useCan } from '@/lib/use-can';
 import type { AccountState, Choice, CurrentFile, Permission, Role, RoleChoice } from '@/types';
+
+defineOptions({ layout: AppLayout });
 
 interface Props {
     user: { id: number; name: string; email: string; role: Role; permissions: Permission[] } | null;
@@ -36,6 +37,8 @@ const form = useForm({
     permissions: user?.permissions ?? ([] as Permission[]),
 });
 
+provideKoreErrors(() => form.errors);
+
 const fromRole = computed(() => roles.find(({ value }) => value === form.role)?.permissions ?? []);
 const permissionsError = computed(
     () => Object.entries(form.errors).find(([field]) => field.startsWith('permissions'))?.[1],
@@ -57,78 +60,101 @@ function toggle(changed: Permission[], checked: boolean) {
 </script>
 
 <template>
-    <AppLayout :title="user ? t('Editar usuario') : t('Crear usuario')">
-        <SlotUpload
-            v-if="user && page.props.toggles.files"
-            :action="`/users/${user.id}/avatar`"
-            :current="avatar"
-            :label="t('Foto de perfil')"
-            :hint="t('PNG, JPG o WebP de hasta 2 MB.')"
-            accept="image/png,image/jpeg,image/webp"
-            :max-kilobytes="2048"
-            class="mb-8 max-w-xl"
-        />
+    <PageHeader :title="user ? t('Editar usuario') : t('Nuevo usuario')" />
 
-        <div v-if="user && status" class="max-w-xl">
-            <AccountStatusCard :user-id="user.id" :status="status" />
-        </div>
+    <div v-if="user && status" class="mb-6">
+        <AccountStatusCard :user-id="user.id" :status="status" />
+    </div>
 
-        <form class="grid max-w-xl gap-5" @submit.prevent="submit">
-            <TextField v-model="form.name" :label="t('Nombre')" autocomplete="off" required :error="form.errors.name" />
-            <TextField
-                v-model="form.email"
-                :label="t('Correo electrónico')"
-                type="email"
-                autocomplete="off"
-                required
-                :error="form.errors.email"
-            />
-            <TextField
-                v-model="form.password"
-                :label="t('Contraseña')"
-                type="password"
-                autocomplete="new-password"
-                :required="!user"
-                :hint="
-                    user
-                        ? t('Déjala vacía para conservar la actual. Cambiarla cierra sus sesiones.')
-                        : t('Al menos 10 caracteres, con letras y números.')
-                "
-                :error="form.errors.password"
-            />
-            <TextField
-                v-model="form.password_confirmation"
-                :label="t('Repite la contraseña')"
-                type="password"
-                autocomplete="new-password"
-                :required="!user || form.password !== ''"
-            />
-            <SelectField v-model="form.role" :label="t('Rol')" :error="form.errors.role">
-                <option v-for="{ value, label } in roles" :key="value" :value="value">{{ t(label) }}</option>
-            </SelectField>
+    <form @submit.prevent="submit">
+        <KoreCard :title="user ? t('Editar usuario') : t('Crear usuario')" title-as="h2">
+            <div class="space-y-6">
+                <SlotUpload
+                    v-if="user && page.props.toggles.files"
+                    :action="`/users/${user.id}/avatar`"
+                    :current="avatar"
+                    :label="t('Foto de perfil')"
+                    :hint="t('PNG, JPG o WebP. Máximo 2 MB.')"
+                    accept="image/png,image/jpeg,image/webp"
+                    :max-kilobytes="2048"
+                    :save-label="t('Guardar foto')"
+                />
 
-            <fieldset class="grid gap-2">
-                <legend class="mb-1 text-sm font-medium">{{ t('Permisos') }}</legend>
-                <p class="text-sm text-muted">
-                    {{ t('Los del rol vienen marcados y no se quitan de uno en uno. Puedes sumar otros.') }}
-                </p>
-                <div class="divide-y divide-line rounded-md border border-line bg-surface">
-                    <PermissionGroup
-                        v-for="group in permissions"
-                        :key="group.module"
-                        v-bind="group"
-                        :is-checked="(value) => fromRole.includes(value) || form.permissions.includes(value)"
-                        :is-editable="(value) => !fromRole.includes(value) && can(value)"
-                        @toggle="toggle"
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <KoreInput v-model="form.name" name="name" :label="t('Nombre')" autocomplete="off" required />
+                    <KoreInput
+                        v-model="form.email"
+                        name="email"
+                        type="email"
+                        :label="t('Email')"
+                        autocomplete="off"
+                        required
                     />
                 </div>
-                <p v-if="permissionsError" class="text-sm text-danger">{{ permissionsError }}</p>
-            </fieldset>
 
-            <div class="flex gap-3">
-                <Button type="submit" :disabled="form.processing">{{ t('Guardar') }}</Button>
-                <Link href="/users" :class="buttonClass('secondary')">{{ t('Cancelar') }}</Link>
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <KorePassword
+                        v-model="form.password"
+                        name="password"
+                        :label="t('Contraseña')"
+                        autocomplete="new-password"
+                        :required="!user"
+                        :placeholder="user ? t('Dejar en blanco para no cambiar') : undefined"
+                        :hint="
+                            user
+                                ? t('Cambiarla cierra sus sesiones.')
+                                : t('Al menos 10 caracteres, con letras y números.')
+                        "
+                    />
+                    <KorePassword
+                        v-model="form.password_confirmation"
+                        name="password_confirmation"
+                        :label="t('Confirmar contraseña')"
+                        autocomplete="new-password"
+                        :required="!user || form.password !== ''"
+                    />
+                </div>
+
+                <KoreSelect
+                    v-model="form.role"
+                    name="role"
+                    :label="t('Rol')"
+                    :options="roles.map(({ value, label }) => ({ value, label: t(label) }))"
+                    native
+                />
+
+                <fieldset :aria-describedby="permissionsError ? 'permissions-error' : undefined">
+                    <legend class="text-sm font-medium">{{ t('Permisos') }}</legend>
+                    <p class="mt-1 text-sm text-kore-muted-fg">
+                        {{ t('Los del rol vienen marcados y no se quitan de uno en uno. Puedes sumar otros.') }}
+                    </p>
+                    <div class="mt-2 divide-y divide-kore-border rounded-md border border-kore-border">
+                        <PermissionGroup
+                            v-for="group in permissions"
+                            :key="group.module"
+                            v-bind="group"
+                            :is-checked="(value) => fromRole.includes(value) || form.permissions.includes(value)"
+                            :is-editable="(value) => !fromRole.includes(value) && can(value)"
+                            @toggle="toggle"
+                        />
+                    </div>
+                    <p
+                        v-if="permissionsError"
+                        id="permissions-error"
+                        role="alert"
+                        class="mt-2 text-sm text-kore-destructive-text"
+                    >
+                        {{ permissionsError }}
+                    </p>
+                </fieldset>
             </div>
-        </form>
-    </AppLayout>
+
+            <template #footer>
+                <div class="flex justify-end gap-2">
+                    <KoreButton :as="Link" href="/users" variant="ghost" :label="t('Cancelar')" />
+                    <KoreButton type="submit" :icon="Check" :label="t('Guardar')" :loading="form.processing" />
+                </div>
+            </template>
+        </KoreCard>
+    </form>
 </template>

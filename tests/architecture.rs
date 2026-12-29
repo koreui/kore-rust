@@ -338,6 +338,17 @@ fn tests_use_accessible_locators() {
 }
 
 #[test]
+fn colors_come_from_the_theme() {
+    assert_none(
+        "R31: usa un color que no es del tema",
+        matches(
+            files_with("resources/js", &["vue", "ts"]),
+            r"\b(?:bg|text|border|ring|divide|fill|stroke|from|via|to|shadow|outline)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+|white|black|ink|muted|surface|canvas|line|accent|danger)\b",
+        ),
+    );
+}
+
+#[test]
 fn texts_are_not_interpolated() {
     assert_none(
         "R34: interpola dentro de t()",
@@ -378,7 +389,7 @@ fn every_text_is_translated() {
             for text in pattern.captures_iter(&fs::read_to_string(&path).unwrap()) {
                 let text = text[1].replace(r"\'", "'").replace("\\\"", "\"");
 
-                if translations.get(&text).is_none() {
+                if !text.is_empty() && translations.get(&text).is_none() {
                     missing.insert(format!("{text:?} ({})", shown(&path)));
                 }
             }

@@ -11,9 +11,10 @@ test.describe('Notificaciones · preferencias', () => {
         await harness.loginAs(email);
         await preferences.goto();
         await expect(mail).toBeChecked();
-        await mail.uncheck();
+        await preferences.toggle('Cuenta', 'Correo');
+        await expect(mail).not.toBeChecked();
         await preferences.save();
-        await expect(page.getByRole('status').filter({ hasText: /referencias/ })).toBeVisible();
+        await expect(preferences.toast('Guardamos tus preferencias.')).toBeVisible();
 
         await page.reload();
         await expect(mail).not.toBeChecked();
@@ -28,9 +29,10 @@ test.describe('Notificaciones · preferencias', () => {
 
         await harness.loginAs(email);
         await preferences.goto();
-        await preferences.channel('Actividad', 'En la bandeja').uncheck();
+        await preferences.toggle('Actividad', 'En la bandeja');
+        await expect(preferences.channel('Actividad', 'En la bandeja')).not.toBeChecked();
         await preferences.save();
-        await expect(page.getByRole('status').filter({ hasText: /referencias/ })).toBeVisible();
+        await expect(preferences.toast('Guardamos tus preferencias.')).toBeVisible();
 
         await harness.notify({ email, title: muted, category: 'activity' });
         await harness.notify({ email, title: kept, category: 'account' });

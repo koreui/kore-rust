@@ -23,7 +23,7 @@ Put reusable components in `resources/js/components/`, layouts in `resources/js/
 - Render pages from `web` routes using `inertia::render("Resource/Page", props! { ... })`. Inertia routes must run `HandleInertiaRequests` (registered on the `web` middleware group in `src/app.rs`).
 - Pass only the props the page needs—avoid dumping sensitive columns (like password hashes or tokens) into serialized props.
 - Use `HandleInertiaRequests::share` for shared props, such as an authenticated user summary or the app name.
-- For a one-time message after a form submission, call `inertia::flash` before returning the redirect. Read the message from `usePage().flash` and check its type before rendering it, for example with `typeof toast === 'string'`.
+- For a one-time message after a form submission, call `toast::success` from `src/core/toast.rs` before returning the redirect. The layouts already render it with `useKoreFlash`.
 - The starter's `props.status` comes from session flash, such as a notice set with `Redirect::with` before Inertia middleware runs. See `inertia.md#expired-pages` in the installed docs for that pattern.
 - Return `redirect!(...)` or `Redirect::to(...)` after `POST`/`PUT`/`PATCH`/`DELETE` handlers so Inertia follows the redirect cleanly. Validation errors automatically redirect back with errors attached to the form.
 
@@ -33,9 +33,9 @@ Put reusable components in `resources/js/components/`, layouts in `resources/js/
 - Type every page component's props explicitly to match the Rust `props! { ... }` payload.
 - Type a relationship as optional when the page can receive it unloaded. For example, `comments?: Comment[]` distinguishes an omitted relationship from an empty list of loaded comments.
 - Always use Inertia's `<Link>` component (not `<a>` tags) for internal links so navigation stays client-side.
-- Prefer Inertia's `<Form>` component from `@inertiajs/vue3` for form submissions (it handles CSRF, validation errors, `processing`, and resets cleanly). Use `useForm` only when you need programmatic control, and never submit raw `<form>` elements without Inertia.
+- Build the UI with `@kore-ui/vue` and read the component guide in `node_modules/@kore-ui/vue/docs` before using one. Submit forms with `useForm`, share its errors with `provideKoreErrors(() => form.errors)`, and never submit raw `<form>` elements without Inertia.
 - Always handle the initial `undefined` state with a loading or skeleton state when rendering deferred props.
-- Configure Tailwind CSS v4 theme tokens in `resources/css/app.css` with `@import "tailwindcss";` and `@theme` (do not create a `tailwind.config.js`). Avoid deprecated v3 utilities (`bg-opacity-*` → `bg-blue-500/50`, `flex-shrink-*` → `shrink-*`, `flex-grow-*` → `grow-*`), prefer `gap-*` over margins for spacing between siblings, and match existing `dark:` variants if the app supports dark mode.
+- The theme comes from `@kore-ui/vue/theme.css`; use its `kore-*` color tokens and extend it in `resources/css/app.css` (do not create a `tailwind.config.js`). Avoid deprecated v3 utilities (`bg-opacity-*` → `bg-blue-500/50`, `flex-shrink-*` → `shrink-*`, `flex-grow-*` → `grow-*`), prefer `gap-*` over margins for spacing between siblings, and skip `dark:` variants: the tokens already switch with the theme.
 - If SSR is enabled, keep initial server and client renders identical—pass timestamps, locale, or random values from Rust props, or initialize browser-only state inside `onMounted`.
 - If frontend changes aren't appearing or you hit a Vite manifest error, run `npm run build` (or ensure `npm run dev` is running).
 - For Inertia DevTools through a tunnel, check `inertia.md#inspecting-requests-with-devtools` and allow the development hostname in `INERTIA_DEVTOOLS_HOSTS` only in the local environment.

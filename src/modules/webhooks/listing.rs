@@ -3,6 +3,8 @@ use laravel::db::{self, Builder, col};
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::core::tables::TableQuery;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
 pub enum EndpointSort {
@@ -12,22 +14,17 @@ pub enum EndpointSort {
 }
 
 #[laravel::query]
-#[derive(Serialize)]
 pub struct EndpointFilters {
-    pub search: Option<String>,
-    pub active: Option<bool>,
-    pub sort: Option<EndpointSort>,
-    #[serde(default)]
-    pub ascending: bool,
+    active: Option<bool>,
 }
 
-pub fn endpoints(filters: &EndpointFilters) -> Builder<WebhookEndpoint> {
+pub fn endpoints(table: &TableQuery, filters: &EndpointFilters) -> Builder<WebhookEndpoint> {
     let mut query = WebhookEndpoint::query().with_count_where(
         WebhookEndpoint::deliveries,
         WebhookDelivery::status.is_in(DeliveryStatus::OPEN),
     );
 
-    if let Some(search) = &filters.search {
+    if let Some(search) = &table.q {
         query = query.filter(WebhookEndpoint::name.contains(search) | WebhookEndpoint::url.contains(search));
     }
 
@@ -35,19 +32,22 @@ pub fn endpoints(filters: &EndpointFilters) -> Builder<WebhookEndpoint> {
         query = query.filter(WebhookEndpoint::active.eq(active));
     }
 
-    let [ascending, descending] = match filters.sort.unwrap_or(EndpointSort::CreatedAt) {
-        EndpointSort::Name => [WebhookEndpoint::name.asc(), WebhookEndpoint::name.desc()],
-        EndpointSort::Open => {
-            let open = || WebhookEndpoint::deliveries.count_where(WebhookDelivery::status.is_in(DeliveryStatus::OPEN));
+    for (sort, ascending) in table.sorts_or(EndpointSort::CreatedAt) {
+        let [up, down] = match sort {
+            EndpointSort::Name => [WebhookEndpoint::name.asc(), WebhookEndpoint::name.desc()],
+            EndpointSort::Open => {
+                let open =
+                    || WebhookEndpoint::deliveries.count_where(WebhookDelivery::status.is_in(DeliveryStatus::OPEN));
 
-            [open().asc(), open().desc()]
-        }
-        EndpointSort::CreatedAt => [WebhookEndpoint::created_at.asc(), WebhookEndpoint::created_at.desc()],
-    };
+                [open().asc(), open().desc()]
+            }
+            EndpointSort::CreatedAt => [WebhookEndpoint::created_at.asc(), WebhookEndpoint::created_at.desc()],
+        };
 
-    query
-        .order_by(if filters.ascending { ascending } else { descending })
-        .order_by(WebhookEndpoint::id.desc())
+        query = query.order_by(if ascending { up } else { down });
+    }
+
+    query.order_by(WebhookEndpoint::id.desc())
 }
 
 #[laravel::query]

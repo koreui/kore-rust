@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { expect } from '../fixtures';
+import { fieldByLabel } from '../pages/app';
 import { LoginPage } from '../pages/auth';
 import { UserFormPage, UsersPage } from '../pages/users';
 import { STRONG_PASSWORD } from '../support/data';
@@ -29,11 +30,11 @@ guide(
 
         await guide.step(
             'Abre la aplicación',
-            'Escribe tu correo y tu contraseña. Marca **Mantener la sesión iniciada** sólo si el equipo es tuyo.',
+            'Escribe tu correo y tu contraseña. Marca **Mantener sesión iniciada** sólo si el equipo es tuyo.',
             async () => {
                 await login.goto();
                 await page.getByLabel('Correo electrónico').fill(SEEDED_USERS.superadmin.email);
-                await page.getByLabel('Contraseña', { exact: true }).fill(DEFAULT_PASSWORD);
+                await fieldByLabel(page, 'Contraseña').fill(DEFAULT_PASSWORD);
             },
         );
         await guide.press(
@@ -59,12 +60,12 @@ guide(
 
         guide.chapter('Dar de alta a una persona', 'Su nombre, el correo con el que entrará y lo que podrá hacer.');
 
-        await guide.press('Pulsa «Crear usuario»', 'Está arriba a la derecha.', users.create);
+        await guide.press('Pulsa «Nuevo usuario»', 'Está arriba a la derecha.', users.create);
         await guide.step(
             'Rellena sus datos',
             'El correo no puede repetirse. La contraseña es la inicial: la persona puede cambiarla desde su perfil.',
             async () => {
-                await expect(form.title('Crear usuario')).toBeVisible();
+                await expect(form.title('Nuevo usuario')).toBeVisible();
                 await form.fill({ name: 'Ana Beltrán', email, password: STRONG_PASSWORD, role: 'Usuario' });
             },
         );
@@ -88,17 +89,18 @@ guide(
 
         await guide.step(
             'Búscala',
-            'Escribe parte de su nombre o de su correo y pulsa **Filtrar**. También puedes filtrar por rol.',
+            'Escribe parte de su nombre o de su correo: la tabla se filtra sola. En **Filtros** puedes elegir también el rol.',
             async () => {
                 await users.find('ana.beltran');
                 await expect(users.rows).toHaveCount(1);
             },
         );
         await guide.press(
-            'Pulsa «Editar» en su fila',
-            'Se abre su ficha.',
-            users.row(email).getByRole('link', { name: 'Editar' }),
+            'Abre las acciones de su fila',
+            'Es el botón de los tres puntos, al final.',
+            users.row(email).getByRole('button', { name: 'Acciones' }),
         );
+        await guide.press('Pulsa «Editar»', 'Se abre su ficha.', users.action('Editar'));
         await guide.step(
             'Cambia lo que haga falta',
             'Deja la contraseña vacía para conservar la que tiene.',
@@ -118,7 +120,7 @@ guide(
 
         await guide.step(
             'Elige la imagen',
-            'En su ficha, elige un PNG, JPG o WebP y pulsa **Guardar archivo**. La foto se guarda en ese momento, aparte del resto de la ficha.',
+            'En su ficha, elige un PNG, JPG o WebP y pulsa **Guardar foto**. La foto se guarda en ese momento, aparte del resto de la ficha.',
             async () => {
                 await expect(users.toast('Usuario actualizado.')).toBeVisible();
                 await users.find('ana.beltran');
@@ -136,18 +138,18 @@ guide(
 
         guide.chapter('Suspender una cuenta', 'Para que alguien deje de entrar sin perder sus datos.');
 
-        await guide.step('Abre su ficha', 'Más abajo está el **estado de la cuenta**.', async () => {
+        await guide.step('Abre su ficha', 'Arriba está el **estado de la cuenta**.', async () => {
             await users.edit(email);
             await expect(form.suspend).toBeVisible();
         });
         await guide.press(
-            'Pulsa «Suspender cuenta»',
+            'Pulsa «Suspender»',
             'Si tenía la aplicación abierta, se cierra en cuanto haga algo.',
             form.suspend,
         );
         await guide.step(
             'La cuenta queda suspendida',
-            'No puede entrar hasta que pulses **Activar cuenta** en esta misma ficha.',
+            'No puede entrar hasta que pulses **Activar** en esta misma ficha.',
             async () => {
                 await expect(form.status('Suspendida')).toBeVisible();
                 await form.activate.scrollIntoViewIfNeeded();

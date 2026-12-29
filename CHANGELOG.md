@@ -19,7 +19,10 @@ Primera versión de Kore Rust, el sucesor en Laravel Rust de kore-laravel. En qu
 
 ### Cambiado
 
-- **Interfaz** en Vue 3 en lugar de React, con el mismo diseño y el mismo comportamiento. Los componentes son `.vue` de `resources/js/components`, y `npm run types:check` usa `vue-tsc`.
+- **Interfaz** en Vue 3 con `@kore-ui/vue`, igual a la de kore-laravel. Antes era React con componentes propios. `npm run types:check` usa `vue-tsc`.
+    - Los listados reciben `q`, `sort=-campo,otro` y `per_page` (`core::tables::TableQuery`), en lugar de `search` y `ascending`. La API no cambia.
+    - Los avisos se mandan con `core::toast`, con título, texto y tipo.
+    - Las cookies `kore_sidebar` y `kore_theme` las escribe el navegador y no van cifradas.
 - **Webhooks** usa la librería `kore-webhooks-rust`:
     - Los reintentos suman hasta un 20 % de espera al azar, respetan `Retry-After` y un 410 cierra la entrega.
     - Una entrega que se está enviando no se puede reintentar a mano.

@@ -11,7 +11,7 @@ test.describe('Webhooks', () => {
         await webhooks.goto();
         await webhooks.create.click();
 
-        await expect(webhooks.title('Crear endpoint')).toBeVisible();
+        await expect(webhooks.title('Nuevo endpoint')).toBeVisible();
         await expect(page.getByLabel(/^Todos los eventos/)).toBeVisible();
         await expect(page.getByLabel('auth.api_token.issued')).toBeVisible();
     });
@@ -22,10 +22,10 @@ test.describe('Webhooks', () => {
 
         await webhooks.store(name);
         await expect(page.getByText('Cópialo ahora', { exact: true })).toBeVisible();
-        expect((await webhooks.secret.textContent())?.length).toBeGreaterThan(30);
+        expect((await webhooks.secret.inputValue()).length).toBeGreaterThan(30);
 
         await page.reload();
-        await expect(webhooks.title(name)).toBeVisible();
+        await expect(webhooks.detail(name)).toBeVisible();
         await expect(webhooks.secret).toHaveCount(0);
 
         await webhooks.goto();
@@ -36,13 +36,13 @@ test.describe('Webhooks', () => {
     test('rotar el secreto enseña uno distinto', async ({ page }) => {
         const webhooks = new WebhooksPage(page);
         await webhooks.store(uniqueName('Rotar'));
-        const before = (await webhooks.secret.textContent()) ?? '';
+        const before = await webhooks.secret.inputValue();
 
         await page.getByRole('button', { name: 'Rotar secreto' }).click();
-        await webhooks.dialog('¿Rotar el secreto?').getByRole('button', { name: 'Rotar secreto' }).click();
+        await webhooks.rotation.getByRole('button', { name: 'Rotar secreto' }).click();
 
         await expect(webhooks.toast('Cópialo ahora: no se vuelve a mostrar.')).toBeVisible();
-        await expect(webhooks.secret).not.toHaveText(before);
+        await expect(webhooks.secret).not.toHaveValue(before);
     });
 
     test('se apaga desde la edición y se elimina', async ({ page }) => {
@@ -51,18 +51,19 @@ test.describe('Webhooks', () => {
         await webhooks.store(name);
 
         await page.getByRole('link', { name: 'Editar' }).click();
-        await page.getByLabel('Activo').uncheck();
+        // El detalle también dice «Activo»: hay que esperar al formulario. La casilla nativa no se ve, se pulsa su etiqueta...
+        await expect(page.getByRole('switch', { name: 'Activo' })).toBeChecked();
+        await page.getByText('Activo', { exact: true }).click();
+        await expect(page.getByRole('switch', { name: 'Activo' })).not.toBeChecked();
         await page.getByRole('button', { name: 'Guardar' }).click();
         await expect(webhooks.toast('Endpoint guardado correctamente.')).toBeVisible();
         await expect(page.getByRole('main').getByText('Inactivo', { exact: true })).toBeVisible();
 
         await webhooks.goto();
         await webhooks.find(name);
-        await page.getByRole('button', { name: `Eliminar ${name}` }).click();
-        await webhooks
-            .dialog('¿Eliminar este endpoint y todas sus entregas?')
-            .getByRole('button', { name: 'Eliminar' })
-            .click();
+        await webhooks.rowAction(name, 'Eliminar');
+        await expect(webhooks.deletion).toContainText(name);
+        await webhooks.deletion.getByRole('button', { name: 'Eliminar' }).click();
         await expect(webhooks.toast('Endpoint eliminado.')).toBeVisible();
         await expect(webhooks.row(name)).toHaveCount(0);
     });

@@ -18,7 +18,9 @@ test.describe('Tablas', () => {
         await users.find(group);
         await expect(users.results(1, 25, 26)).toBeVisible();
         await expect(users.pageSize).toHaveValue('25');
-        await users.header('Usuario').getByRole('link').click();
+        await users.sortBy('Usuario');
+        await expect(users.rows.first()).toContainText(`${group} 01`);
+        await users.sortBy('Usuario');
         await expect(users.rows.first()).toContainText(`${group} 26`);
 
         await users.goToPage(2);

@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import Badge from '@/components/Badge.vue';
-import Button from '@/components/Button.vue';
-import EmptyState from '@/components/EmptyState.vue';
-import Pagination from '@/components/Pagination.vue';
-import SelectField from '@/components/SelectField.vue';
-import ToggleSwitch from '@/components/ToggleSwitch.vue';
+import { KoreBadge, KoreButton, KoreCard, KoreEmptyState, KorePagination, KoreSelect, KoreToggle } from '@kore-ui/vue';
+import { visitAsync } from '@kore-ui/vue/inertia';
+import { ArrowRight, BellOff, Check, CheckCheck, Settings } from '@lucide/vue';
+import { computed } from 'vue';
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { buttonClass } from '@/lib/button';
 import { useRelativeTime } from '@/lib/dates';
 import { useT } from '@/lib/t';
 import type { Choice, Paginated } from '@/types';
 import type { NotificationCategory } from '@/types/generated/NotificationCategory';
 import type { Notice } from '@/types/inertia';
+
+defineOptions({ layout: AppLayout });
 
 interface Filters {
     category: NotificationCategory | null;
@@ -25,11 +25,15 @@ interface Props {
     categories: Choice<NotificationCategory>[];
 }
 
-defineProps<Props>();
+const { categories } = defineProps<Props>();
 
 const page = usePage();
 const t = useT();
 const relativeTime = useRelativeTime();
+const options = computed(() => [
+    { value: '', label: t('Todas las categorías') },
+    ...categories.map(({ value, label }) => ({ value, label: t(label) })),
+]);
 
 function filter({ category, unread }: Filters) {
     router.get(
@@ -40,74 +44,118 @@ function filter({ category, unread }: Filters) {
 }
 
 function read(path: string) {
-    router.post(`/notifications/${path}`, {}, { preserveScroll: true });
+    return visitAsync((visit) => router.post(`/notifications/${path}`, {}, { preserveScroll: true, ...visit }));
 }
 </script>
 
 <template>
-    <AppLayout :title="t('Notificaciones')">
-        <template #actions>
-            <Link href="/notifications/preferences" :class="buttonClass('secondary')">{{ t('Preferencias') }}</Link>
-        </template>
+    <PageHeader :title="t('Notificaciones')">
+        <KoreButton
+            :as="Link"
+            href="/notifications/preferences"
+            :label="t('Preferencias')"
+            :icon="Settings"
+            variant="outline"
+        />
+    </PageHeader>
 
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="flex flex-wrap items-end gap-4">
-                <SelectField
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div class="flex flex-wrap items-end gap-3">
+                <KoreSelect
+                    name="category"
+                    class="min-w-52"
                     :label="t('Categoría')"
+                    :options="options"
                     :model-value="filters.category ?? ''"
-                    @update:model-value="filter({ ...filters, category: $event || null })"
-                >
-                    <option value="">{{ t('Todas las categorías') }}</option>
-                    <option v-for="{ value, label } in categories" :key="value" :value="value">{{ t(label) }}</option>
-                </SelectField>
-                <div class="flex min-h-10 items-center gap-2 text-sm">
-                    <ToggleSwitch
+                    @update:model-value="
+                        filter({
+                            ...filters,
+                            category: categories.find(({ value }) => value === $event)?.value ?? null,
+                        })
+                    "
+                />
+                <div class="pb-1">
+                    <KoreToggle
+                        name="unread"
                         :label="t('Sólo sin leer')"
                         :model-value="filters.unread"
-                        @update:model-value="filter({ ...filters, unread: $event })"
+                        @update:model-value="filter({ ...filters, unread: $event === true })"
                     />
-                    <span aria-hidden="true">{{ t('Sólo sin leer') }}</span>
                 </div>
             </div>
-            <Button v-if="page.props.bell && page.props.bell.unread > 0" variant="secondary" @click="read('read-all')">
-                {{ t('Marcar todas como leídas') }}
-            </Button>
+            <KoreButton
+                v-if="page.props.bell && page.props.bell.unread > 0"
+                size="sm"
+                variant="outline"
+                :icon="CheckCheck"
+                :label="t('Marcar todas como leídas')"
+                :action="() => read('read-all')"
+            />
         </div>
 
-        <EmptyState v-if="notifications.data.length === 0" :title="t('Sin notificaciones')">
-            {{
-                filters.unread || filters.category
-                    ? t('No hay notificaciones con estos filtros.')
-                    : t('Todavía no tienes notificaciones.')
-            }}
-        </EmptyState>
-        <ul v-else class="grid gap-2">
+        <KoreCard v-if="notifications.data.length === 0">
+            <KoreEmptyState
+                :icon="BellOff"
+                title-as="h2"
+                :title="t('Sin notificaciones')"
+                :description="
+                    filters.unread || filters.category
+                        ? t('No hay notificaciones con estos filtros.')
+                        : t('Todavía no tienes notificaciones.')
+                "
+            />
+        </KoreCard>
+        <ul v-else class="space-y-2">
             <li
                 v-for="notice in notifications.data"
                 :key="notice.id"
-                class="flex flex-wrap items-start justify-between gap-3 rounded-lg border bg-surface p-4"
-                :class="notice.unread ? 'border-accent' : 'border-line'"
+                class="flex items-start gap-3 rounded-kore-lg border p-4 transition-colors"
+                :class="
+                    notice.unread ? 'border-kore-primary/30 bg-kore-primary/5' : 'border-kore-border bg-kore-surface'
+                "
             >
-                <div class="grid min-w-0 flex-1 basis-60 gap-1">
+                <div class="min-w-0 flex-1 space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="font-medium break-words">{{ notice.title }}</h2>
-                        <Badge>{{ notice.category }}</Badge>
-                        <Badge v-if="notice.unread" color="accent">{{ t('Sin leer') }}</Badge>
+                        <h2 class="min-w-0 font-medium break-words text-kore-fg">{{ notice.title }}</h2>
+                        <KoreBadge :label="notice.category" color="secondary" size="sm" />
+                        <span v-if="notice.unread" class="size-2 rounded-full bg-kore-primary" :title="t('Sin leer')">
+                            <span class="sr-only">{{ t('Sin leer') }}</span>
+                        </span>
                     </div>
-                    <p class="text-sm break-words text-muted">{{ notice.body }}</p>
-                    <time :datetime="notice.created_at" class="text-xs text-muted">
-                        {{ relativeTime(notice.created_at) }}
-                    </time>
+
+                    <p class="text-sm break-words text-kore-muted-fg">{{ notice.body }}</p>
+                    <p class="text-xs text-kore-muted-fg">
+                        <time :datetime="notice.created_at">{{ relativeTime(notice.created_at) }}</time>
+                    </p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <a v-if="notice.url" :href="notice.url" :class="buttonClass('secondary')">{{ t('Abrir') }}</a>
-                    <Button v-if="notice.unread" variant="secondary" @click="read(`${notice.id}/read`)">
-                        {{ t('Marcar leída') }}
-                    </Button>
+
+                <div class="flex shrink-0 items-center gap-1">
+                    <KoreButton
+                        v-if="notice.url"
+                        :href="notice.url"
+                        :label="t('Abrir')"
+                        :icon="ArrowRight"
+                        variant="ghost"
+                        size="sm"
+                    />
+                    <KoreButton
+                        v-if="notice.unread"
+                        :label="t('Marcar leída')"
+                        :icon="Check"
+                        variant="ghost"
+                        size="sm"
+                        :action="() => read(`${notice.id}/read`)"
+                    />
                 </div>
             </li>
         </ul>
 
-        <Pagination :links="notifications.links" />
-    </AppLayout>
+        <KorePagination
+            v-if="notifications.total > notifications.per_page"
+            :paginator="notifications"
+            :link-props="{ preserveScroll: true }"
+            info
+        />
+    </div>
 </template>

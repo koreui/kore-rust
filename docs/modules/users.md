@@ -14,7 +14,7 @@ Alta, edición y borrado de usuarios con su rol y sus permisos directos, en pant
 
 La API exige las dos cosas: el scope limita al token y la policy a su dueño. `PATCH` recibe el mismo cuerpo que `PUT`.
 
-El listado se filtra con `search` (nombre o correo) y `role`. La pantalla ordena por `id`, `name` o `created_at` (`sort`, `ascending`; por defecto, lo más reciente); la API, siempre por `id` descendente y con cursor.
+El listado se filtra por nombre o correo (`q` en la pantalla, `search` en la API) y por `role`. La pantalla ordena por `id`, `name` o `created_at` (`sort=-created_at,name`; por defecto, lo más reciente); la API, siempre por `id` descendente y con cursor.
 
 ## Respuesta de la API
 

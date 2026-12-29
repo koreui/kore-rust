@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
+import { KoreButton, KoreCard, KoreInput, KoreTextarea, KoreToggle, provideKoreErrors } from '@kore-ui/vue';
+import { visitAsync } from '@kore-ui/vue/inertia';
 import { RotateCcw } from '@lucide/vue';
-import { computed } from 'vue';
-import Button from '@/components/Button.vue';
-import Card from '@/components/Card.vue';
-import CheckboxField from '@/components/CheckboxField.vue';
-import TextareaField from '@/components/TextareaField.vue';
-import TextField from '@/components/TextField.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useT } from '@/lib/t';
 import type { SettingKind } from '@/types/generated/SettingKind';
+
+defineOptions({ layout: AppLayout });
 
 type SettingValue = string | number | boolean | null;
 
@@ -31,68 +30,75 @@ const { values } = defineProps<Props>();
 
 const t = useT();
 const form = useForm({ values });
-const errors = computed<Record<string, string | undefined>>(() => form.errors);
+
+provideKoreErrors(() => form.errors);
 
 function reset(key: string) {
-    router.delete(`/settings/${key}`, {
-        preserveScroll: true,
-        onSuccess: ({ props }) => {
-            form.values[key] = (props as unknown as Props).values[key];
-        },
-    });
+    return visitAsync((visit) =>
+        router.delete(`/settings/${key}`, {
+            preserveScroll: true,
+            ...visit,
+            onSuccess: (page) => {
+                form.values[key] = (page.props as unknown as Props).values[key];
+                visit.onSuccess();
+            },
+        }),
+    );
 }
 </script>
 
 <template>
-    <AppLayout :title="t('Ajustes')">
-        <form class="max-w-2xl" @submit.prevent="form.put('/settings', { preserveScroll: true })">
-            <Card :title="t('Ajustes de la instalación')">
-                <div
-                    v-for="{ key, label, kind, required } in fields"
-                    :key="key"
-                    class="grid grid-cols-[1fr_auto] items-start gap-2"
-                >
-                    <CheckboxField
-                        v-if="kind === 'bool'"
-                        :label="t(label)"
-                        :error="errors[key]"
-                        :model-value="form.values[key] === true"
-                        @update:model-value="form.values[key] = $event"
-                    />
-                    <TextareaField
-                        v-else-if="kind === 'text'"
-                        :label="t(label)"
-                        :error="errors[key]"
-                        :required="required"
-                        :model-value="String(form.values[key] ?? '')"
-                        @update:model-value="form.values[key] = $event"
-                    />
-                    <TextField
-                        v-else
-                        :label="t(label)"
-                        :error="errors[key]"
-                        :type="inputTypes[kind]"
-                        :required="required"
-                        :model-value="String(form.values[key] ?? '')"
-                        @update:model-value="form.values[key] = $event"
-                    />
-                    <div :class="{ 'pt-6.5': kind !== 'bool' }">
-                        <Button
-                            variant="secondary"
-                            :aria-label="`${t('Restablecer')}: ${t(label)}`"
-                            :title="t('Restablecer')"
-                            :disabled="form.processing"
-                            @click="reset(key)"
-                        >
-                            <RotateCcw aria-hidden="true" class="size-4" />
-                        </Button>
-                    </div>
-                </div>
+    <PageHeader :title="t('Ajustes')" />
 
-                <div class="flex justify-end">
-                    <Button type="submit" :disabled="form.processing">{{ t('Guardar') }}</Button>
+    <form @submit.prevent="form.put('/settings', { preserveScroll: true })">
+        <KoreCard title-as="h2" :title="t('Ajustes de la instalación')">
+            <div class="space-y-6">
+                <div v-for="{ key, label, kind, required } in fields" :key="key" class="flex items-end gap-3">
+                    <div class="min-w-0 flex-1">
+                        <KoreToggle
+                            v-if="kind === 'bool'"
+                            :name="key"
+                            :label="t(label)"
+                            :model-value="form.values[key] === true"
+                            @update:model-value="form.values[key] = $event === true"
+                        />
+                        <KoreTextarea
+                            v-else-if="kind === 'text'"
+                            :name="key"
+                            :label="t(label)"
+                            :required="required"
+                            :model-value="String(form.values[key] ?? '')"
+                            @update:model-value="form.values[key] = $event ?? ''"
+                        />
+                        <KoreInput
+                            v-else
+                            :name="key"
+                            :label="t(label)"
+                            :type="inputTypes[kind]"
+                            :required="required"
+                            :model-value="String(form.values[key] ?? '')"
+                            @update:model-value="form.values[key] = $event ?? ''"
+                        />
+                    </div>
+
+                    <KoreButton
+                        variant="ghost"
+                        color="secondary"
+                        size="sm"
+                        :icon="RotateCcw"
+                        :label="t('Restablecer')"
+                        :aria-label="`${t('Restablecer')}: ${t(label)}`"
+                        :disabled="form.processing"
+                        :action="() => reset(key)"
+                    />
                 </div>
-            </Card>
-        </form>
-    </AppLayout>
+            </div>
+
+            <template #footer>
+                <div class="flex justify-end">
+                    <KoreButton type="submit" :label="t('Guardar')" :loading="form.processing" />
+                </div>
+            </template>
+        </KoreCard>
+    </form>
 </template>

@@ -25,7 +25,7 @@ La página y la API llaman a la misma acción y usan el mismo listado:
 pub async fn store(actor: Authenticated<User>, Valid(input): Valid<StoreUser>) -> laravel::Result<Redirect> {
     actions::create(&actor, input).await?;
 
-    inertia::flash("toast", "Usuario creado.")?;
+    toast::success(lang::get!("Usuario creado."))?;
 
     Ok(redirect!(index))
 }

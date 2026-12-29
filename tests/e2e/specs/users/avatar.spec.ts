@@ -26,8 +26,7 @@ test.describe('Usuarios · foto', () => {
         await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
 
         await form.gotoEdit(id);
-        await page.getByRole('button', { name: 'Quitar', exact: true }).click();
-        await form.dialog('¿Quitar este archivo?').getByRole('button', { name: 'Quitar' }).click();
+        await form.removePhoto();
         await expect(form.toast('Archivo retirado.')).toBeVisible();
         await expect(form.photo).toBeVisible();
     });
@@ -42,7 +41,7 @@ test.describe('Usuarios · foto', () => {
             mimeType: 'image/png',
             buffer: Buffer.from('no soy un png'),
         });
-        await page.getByRole('button', { name: 'Guardar archivo' }).click();
+        await page.getByRole('button', { name: 'Guardar foto' }).click();
 
         await expect(form.photo).toHaveAttribute('aria-invalid', 'true');
         await expect(form.replacePhoto).toHaveCount(0);

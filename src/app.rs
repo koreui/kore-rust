@@ -5,6 +5,7 @@ use kore_health::HealthServiceProvider;
 use kore_mx::MxProvider;
 use kore_tenancy::TenancyProvider;
 use kore_webhooks::WebhooksServiceProvider;
+use laravel::cookie::EncryptCookies;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::middleware::Throttle;
 use laravel::time::ToSpan;
@@ -101,6 +102,9 @@ pub fn configure() -> ApplicationBuilder {
                 middleware.trust_proxies(["127.0.0.1", "::1"]);
                 middleware.trust_forwarded_headers(["X-Forwarded-For"]);
             }
+
+            // Las escribe el navegador: cómo dejó cada quien el menú y el tema.
+            middleware.replace(EncryptCookies::except(["kore_sidebar", "kore_theme"]));
 
             middleware
                 .append(browser_policies)

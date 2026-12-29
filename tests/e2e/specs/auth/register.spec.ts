@@ -13,7 +13,7 @@ test.describe('Registro', () => {
         await register.register({ name, email, password: STRONG_PASSWORD });
 
         await expect(page).toHaveURL(/\/email\/verify$/);
-        await expect(page.getByText(`Enviamos un enlace a ${email}`)).toBeVisible();
+        await expect(page.getByText(`Enviamos a ${email} un enlace de verificación`)).toBeVisible();
 
         // Hasta verificarlo no se pasa de ahí...
         await page.goto('/dashboard');
@@ -31,9 +31,9 @@ test.describe('Registro', () => {
 
         await register.goto();
         await register.register({ name: uniqueName(), email: uniqueEmail('reenvio'), password: STRONG_PASSWORD });
-        await page.getByRole('button', { name: 'Reenviar el enlace' }).click();
+        await page.getByRole('button', { name: 'Reenviar email de verificación' }).click();
 
-        await expect(register.toast('Te enviamos un nuevo enlace.')).toBeVisible();
+        await expect(register.notice('Te enviamos un nuevo enlace.')).toBeVisible();
     });
 
     test('una contraseña corta no registra', async ({ page }) => {

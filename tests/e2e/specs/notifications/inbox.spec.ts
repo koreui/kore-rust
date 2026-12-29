@@ -63,12 +63,13 @@ test.describe('Notificaciones · bandeja', () => {
         await harness.loginAs(email);
         await inbox.goto();
 
-        await page.getByLabel('Categoría').selectOption({ label: 'Actividad' });
+        await inbox.choose('Categoría', 'Actividad');
         await expect(inbox.item(system)).toHaveCount(0);
         await inbox.markRead(activity).click();
         await expect(inbox.markRead(activity)).toHaveCount(0);
 
-        await page.getByRole('switch', { name: 'Sólo sin leer' }).click();
+        await inbox.toggleUnread();
+        await expect(page.getByRole('switch', { name: 'Sólo sin leer' })).toBeChecked();
         await expect(page.getByText('No hay notificaciones con estos filtros.')).toBeVisible();
     });
 

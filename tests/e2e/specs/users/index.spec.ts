@@ -34,8 +34,7 @@ test.describe('Usuarios · listado', () => {
             await users.find(group);
             await expect(users.rows).toHaveCount(2);
 
-            await page.getByRole('combobox', { name: 'Rol' }).selectOption({ label: 'Administrador' });
-            await page.getByRole('button', { name: 'Filtrar' }).click();
+            await users.filterBy('Rol', 'Administrador');
             await expect(users.rows).toHaveCount(1);
             await expect(users.row(admin.email)).toBeVisible();
 
@@ -48,27 +47,27 @@ test.describe('Usuarios · listado', () => {
             await harness.createUser({ name: `${group} B` });
             await harness.createUser({ name: `${group} A` });
             const users = new UsersPage(page);
-            const column = page.getByRole('columnheader', { name: 'Usuario' });
+            const column = users.header('Usuario');
 
             await users.goto();
             await users.find(group);
-            await column.getByRole('link').click();
-            await expect(column).toHaveAttribute('aria-sort', 'descending');
-            await expect(users.rows.first()).toContainText(`${group} B`);
-
-            await column.getByRole('link').click();
+            await users.sortBy('Usuario');
             await expect(column).toHaveAttribute('aria-sort', 'ascending');
             await expect(users.rows.first()).toContainText(`${group} A`);
+
+            await users.sortBy('Usuario');
+            await expect(column).toHaveAttribute('aria-sort', 'descending');
+            await expect(users.rows.first()).toContainText(`${group} B`);
             await expect(users.rows).toHaveCount(2);
         });
 
-        test('«Crear usuario» lleva al formulario', async ({ page }) => {
+        test('«Nuevo usuario» lleva al formulario', async ({ page }) => {
             const users = new UsersPage(page);
 
             await users.goto();
             await users.create.click();
 
-            await expect(users.title('Crear usuario')).toBeVisible();
+            await expect(users.title('Nuevo usuario')).toBeVisible();
         });
     });
 });

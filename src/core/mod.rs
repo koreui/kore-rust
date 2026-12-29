@@ -17,3 +17,4 @@ pub mod production;
 pub mod security;
 pub mod sentry;
 pub mod tables;
+pub mod toast;

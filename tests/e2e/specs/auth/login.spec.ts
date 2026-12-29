@@ -1,5 +1,5 @@
 import { expect, test } from '../../fixtures';
-import { expectFieldError } from '../../pages/app';
+import { expectFieldError, fieldByLabel } from '../../pages/app';
 import { LoginPage } from '../../pages/auth';
 import { uniqueEmail, uniqueName } from '../../support/data';
 import { DEFAULT_PASSWORD } from '../../support/users';
@@ -27,7 +27,7 @@ test.describe('Login', () => {
         await expectFieldError(page, 'Correo electrónico', 'Estas credenciales no coinciden con nuestros registros.');
         await expect(page).toHaveURL(/\/login$/);
         await expect(page.getByLabel('Correo electrónico')).toHaveValue(email);
-        await expect(page.getByLabel('Contraseña', { exact: true })).toHaveValue('');
+        await expect(fieldByLabel(page, 'Contraseña')).toHaveValue('');
     });
 
     test('demasiados intentos seguidos piden esperar', async ({ page, harness }) => {
@@ -52,13 +52,13 @@ test.describe('Login', () => {
 
     test('la contraseña se puede ver mientras se escribe', async ({ page }) => {
         const login = new LoginPage(page);
-        const password = page.getByLabel('Contraseña', { exact: true });
+        const password = fieldByLabel(page, 'Contraseña');
 
         await login.goto();
         await password.fill('secreta');
         await expect(password).toHaveAttribute('type', 'password');
 
-        await page.getByRole('button', { name: 'Mostrar' }).click();
+        await page.getByRole('button', { name: 'Mostrar la contraseña' }).click();
         await expect(password).toHaveAttribute('type', 'text');
     });
 
@@ -84,12 +84,12 @@ test.describe('Login', () => {
         await expect(page).toHaveURL(/\/notifications\/preferences$/);
     });
 
-    test('«Mantener la sesión iniciada» sobrevive a la cookie de sesión', async ({ page, harness }) => {
+    test('«Mantener sesión iniciada» sobrevive a la cookie de sesión', async ({ page, harness }) => {
         const { email } = await harness.createUser();
         const login = new LoginPage(page);
 
         await login.goto();
-        await page.getByLabel('Mantener la sesión iniciada').check();
+        await page.getByLabel('Mantener sesión iniciada').check();
         await login.login(email, DEFAULT_PASSWORD);
         await expect(page).toHaveURL(/\/dashboard$/);
 

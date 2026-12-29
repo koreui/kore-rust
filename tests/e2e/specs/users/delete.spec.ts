@@ -12,13 +12,13 @@ test.describe('Usuarios · borrar', () => {
         await users.goto();
         await users.find(email);
 
-        await users.deleteButton(email).click();
+        await users.askToDelete(email);
         await expect(users.deletion).toContainText(email);
         await users.deletion.getByRole('button', { name: 'Cancelar' }).click();
         await expect(users.deletion).toBeHidden();
         await expect(users.row(email)).toBeVisible();
 
-        await users.deleteButton(email).click();
+        await users.askToDelete(email);
         await users.deletion.getByRole('button', { name: 'Eliminar' }).click();
         await expect(users.toast('Usuario eliminado.')).toBeVisible();
         await expect(users.row(email)).toHaveCount(0);
@@ -52,8 +52,9 @@ test.describe('Usuarios · acciones de fila', () => {
             await users.goto();
             await users.find(member);
 
-            await expect(users.row(member).getByRole('link', { name: 'Editar' })).toBeVisible();
-            await expect(users.deleteButton(member)).toHaveCount(0);
+            await users.openActions(member);
+            await expect(users.action('Editar')).toBeVisible();
+            await expect(users.action('Eliminar')).toHaveCount(0);
         });
     });
 });

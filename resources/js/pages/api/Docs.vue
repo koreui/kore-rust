@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
+import { KoreAlert, KoreButton } from '@kore-ui/vue';
+import { Braces, Download } from '@lucide/vue';
 import { computed, onMounted, ref, shallowRef } from 'vue';
-import Alert from '@/components/Alert.vue';
 import OpenapiOperation from '@/components/OpenapiOperation.vue';
-import { buttonClass } from '@/lib/button';
+import PublicLayout from '@/layouts/PublicLayout.vue';
 import { byTag, type Document } from '@/lib/openapi';
 import { useT } from '@/lib/t';
+
+defineOptions({ layout: PublicLayout });
 
 const SOURCE = '/api/docs.json';
 
@@ -31,32 +34,50 @@ onMounted(async () => {
 </script>
 
 <template>
-    <main class="mx-auto grid max-w-4xl grid-cols-1 gap-8 px-4 py-8">
-        <Head :title="`API · ${page.props.name}`" />
+    <Head :title="`API · ${page.props.name}`" />
 
-        <header class="flex flex-wrap items-start justify-between gap-3">
-            <div class="grid gap-1">
-                <h1 class="text-2xl font-semibold">{{ spec?.info.title ?? 'API' }}</h1>
-                <p class="text-sm text-muted">
-                    {{ t('Las peticiones llevan el token en la cabecera Authorization: Bearer.') }}
-                </p>
+    <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <header class="border-b border-kore-border pb-8">
+            <div class="flex flex-wrap items-center gap-3">
+                <Braces aria-hidden="true" class="size-7 text-kore-primary-text" />
+                <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{{ spec?.info.title ?? 'API' }}</h1>
             </div>
-            <a :href="SOURCE" :class="buttonClass('secondary')">{{ t('Descargar OpenAPI') }}</a>
+
+            <p class="mt-4 max-w-2xl text-kore-muted-fg">
+                {{ t('Las peticiones llevan el token en la cabecera Authorization: Bearer.') }}
+            </p>
+
+            <div class="mt-6">
+                <KoreButton
+                    :href="SOURCE"
+                    :label="t('Descargar OpenAPI')"
+                    :icon="Download"
+                    variant="outline"
+                    size="sm"
+                />
+            </div>
         </header>
 
-        <Alert v-if="failed" type="danger">{{ t('No se pudo cargar la especificación.') }}</Alert>
-        <p v-else-if="!spec" class="text-muted">{{ t('Cargando…') }}</p>
+        <div class="mt-10 space-y-10">
+            <KoreAlert
+                v-if="failed"
+                type="destructive"
+                live="assertive"
+                :description="t('No se pudo cargar la especificación.')"
+            />
+            <p v-else-if="!spec" class="text-kore-muted-fg">{{ t('Cargando…') }}</p>
 
-        <template v-if="spec">
-            <section v-for="[tag, operations] in groups" :key="tag" class="grid grid-cols-1 gap-3">
-                <h2 class="text-lg font-semibold">{{ tag }}</h2>
-                <OpenapiOperation
-                    v-for="operation in operations"
-                    :key="`${operation.method} ${operation.path}`"
-                    :spec="spec"
-                    :operation="operation"
-                />
-            </section>
-        </template>
-    </main>
+            <template v-if="spec">
+                <section v-for="[tag, operations] in groups" :key="tag" class="space-y-3">
+                    <h2 class="text-xl font-semibold">{{ tag }}</h2>
+                    <OpenapiOperation
+                        v-for="operation in operations"
+                        :key="`${operation.method} ${operation.path}`"
+                        :spec="spec"
+                        :operation="operation"
+                    />
+                </section>
+            </template>
+        </div>
+    </div>
 </template>

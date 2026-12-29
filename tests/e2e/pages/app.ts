@@ -9,15 +9,16 @@ export class App {
     }
 
     get navigation() {
-        return this.page.getByRole('navigation', { name: 'Principal' });
+        return this.page.getByRole('navigation', { name: 'Navegación' });
     }
 
     menuItem(name: string) {
         return this.navigation.getByRole('link', { name, exact: true });
     }
 
+    /** Un aviso de `KoreToaster`. El texto sale también en la región que oye el lector de pantalla. */
     toast(text: string) {
-        return this.page.getByRole('status').filter({ hasText: text });
+        return this.page.getByRole('region', { name: 'Notificaciones' }).getByText(text).first();
     }
 
     get bell() {
@@ -28,12 +29,23 @@ export class App {
         return this.page.getByRole('dialog', { name: title });
     }
 
+    /** La pregunta de `KoreConfirm`. */
+    confirmation(title: string | RegExp) {
+        return this.page.getByRole('alertdialog', { name: title });
+    }
+
     row(text: string) {
         return this.page.getByRole('row').filter({ hasText: text });
     }
 
     get rows() {
         return this.page.locator('tbody').getByRole('row');
+    }
+
+    /** Elige una acción del menú de una fila. */
+    async rowAction(text: string, action: string) {
+        await this.row(text).getByRole('button', { name: 'Acciones' }).click();
+        await this.page.getByRole('menuitem', { name: action, exact: true }).click();
     }
 
     /** El pie de las tablas: «Mostrando 1 a 25 de 26 resultados». */
@@ -46,31 +58,41 @@ export class App {
     }
 
     async goToPage(number: number) {
-        await this.page
-            .getByRole('navigation', { name: 'Paginación' })
-            .getByRole('link', { name: String(number), exact: true })
-            .click();
+        await this.page.getByLabel(`Ir a la página ${number}`, { exact: true }).click();
     }
 
     header(name: string) {
-        return this.page.getByRole('columnheader', { name, exact: true });
+        return this.page.getByRole('columnheader').filter({ hasText: name });
+    }
+
+    async sortBy(name: string) {
+        await this.page.getByRole('button', { name: `Ordenar por ${name}` }).click();
     }
 
     async toggleColumn(name: string) {
-        const picker = this.page.getByRole('group').filter({ has: this.page.getByText('Columnas') });
-        const column = picker.getByRole('checkbox', { name, exact: true });
+        const menu = this.page.getByRole('menu', { name: 'Columnas' });
 
-        await this.page.locator('summary', { hasText: 'Columnas' }).click();
-        await column.click();
-        await this.page.locator('summary', { hasText: 'Columnas' }).click();
-        await expect(column).toBeHidden();
+        await this.page.getByRole('button', { name: 'Columnas', exact: true }).click();
+        await menu.getByRole('menuitemcheckbox', { name, exact: true }).click();
+        await this.page.keyboard.press('Escape');
+        await expect(menu).toBeHidden();
     }
 
-    async search(label: string, text: string) {
-        await this.page.getByLabel(label).fill(text);
-        await this.page.getByRole('button', { name: 'Filtrar' }).click();
-        // `URLSearchParams` escribe los espacios como hace el formulario...
-        await expect(this.page).toHaveURL((url) => url.searchParams.get('search') === text);
+    async search(text: string) {
+        await this.page.getByRole('searchbox').fill(text);
+        await expect(this.page).toHaveURL((url) => (url.searchParams.get('q') ?? '') === text);
+    }
+
+    /** Elige una opción de un `KoreSelect`, esté en un formulario o en los filtros. */
+    async choose(label: string, option: string) {
+        await this.page.getByRole('combobox', { name: label }).click();
+        await this.page.getByRole('option', { name: option, exact: true }).click();
+    }
+
+    async filterBy(label: string, option: string) {
+        await this.page.getByRole('button', { name: /^Filtros/ }).click();
+        await this.choose(label, option);
+        await this.page.keyboard.press('Escape');
     }
 
     async logOut() {
@@ -79,9 +101,14 @@ export class App {
     }
 }
 
+/** Un campo por su etiqueta entera. El asterisco de los obligatorios forma parte de ella. */
+export function fieldByLabel(page: Page, label: string) {
+    return page.getByLabel(new RegExp(`^\\s*${label}(\\s*\\*)?\\s*$`));
+}
+
 /** El mensaje que un campo lleva debajo, sea error o ayuda. */
 export async function expectFieldError(page: Page, label: string, message?: string | RegExp) {
-    const field = page.getByLabel(label, { exact: true });
+    const field = fieldByLabel(page, label);
 
     await expect(field).toHaveAttribute('aria-invalid', 'true');
 

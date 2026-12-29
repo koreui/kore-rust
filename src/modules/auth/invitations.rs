@@ -13,7 +13,8 @@ use super::events::AccountActivated;
 use super::registration::Register;
 use crate::core::access::{Role, role_choices};
 use crate::core::account::AccountStatus;
-use crate::core::tables::PageSize;
+use crate::core::tables::TableQuery;
+use crate::core::toast;
 use crate::models::{InvitationCode, InvitationCodePolicy, User};
 
 /// El código recién creado, para enseñarlo una vez tras guardar.
@@ -50,24 +51,19 @@ pub enum InvitationSort {
 }
 
 #[laravel::query]
-#[derive(Serialize)]
 pub struct InvitationFilters {
-    search: Option<String>,
     state: Option<Availability>,
-    sort: Option<InvitationSort>,
-    #[serde(default)]
-    ascending: bool,
 }
 
 pub async fn index(
     actor: Authenticated<User>,
     Query(filters): Query<InvitationFilters>,
-    Query(page): Query<PageSize>,
+    Query(table): Query<TableQuery>,
 ) -> laravel::Result<Page> {
     actor.authorize(InvitationCodePolicy::view_any, ()).await?;
 
-    let invitations = listed(&filters)
-        .paginate(page.rows())
+    let invitations = listed(&table, &filters)
+        .paginate(table.rows())
         .await?
         .with_query_string()
         .map(|invitation| {
@@ -85,7 +81,7 @@ pub async fn index(
             })
         });
 
-    Ok(inertia::render("invitations/Index", props! { invitations, filters }))
+    Ok(inertia::render("invitations/Index", props! { invitations }))
 }
 
 pub async fn create(actor: Authenticated<User>, session: Session) -> laravel::Result<Page> {
@@ -131,7 +127,7 @@ pub async fn store(
     .await?;
 
     session.flash(CREATED, invitation.code);
-    inertia::flash("toast", lang::get!("Código de invitación creado."))?;
+    toast::success(lang::get!("Código de invitación creado."))?;
 
     Ok(redirect!(self::create))
 }
@@ -147,7 +143,7 @@ pub async fn destroy(actor: Authenticated<User>, mut invitation: InvitationCode)
         .await?;
     }
 
-    inertia::flash("toast", lang::get!("El código ya no acepta registros."))?;
+    toast::success(lang::get!("El código ya no acepta registros."))?;
 
     Ok(Redirect::back())
 }
@@ -202,10 +198,10 @@ pub async fn redeem(form: Register) -> laravel::Result<User> {
     .await
 }
 
-fn listed(filters: &InvitationFilters) -> Builder<InvitationCode> {
+fn listed(table: &TableQuery, filters: &InvitationFilters) -> Builder<InvitationCode> {
     let mut query = InvitationCode::query();
 
-    if let Some(search) = &filters.search {
+    if let Some(search) = &table.q {
         query = query.filter(InvitationCode::code.contains(search) | InvitationCode::note.contains(search));
     }
 
@@ -218,17 +214,19 @@ fn listed(filters: &InvitationFilters) -> Builder<InvitationCode> {
         None => query,
     };
 
-    let [ascending, descending] = match filters.sort.unwrap_or(InvitationSort::CreatedAt) {
-        InvitationSort::Code => [InvitationCode::code.asc(), InvitationCode::code.desc()],
-        InvitationSort::Role => [InvitationCode::role.asc(), InvitationCode::role.desc()],
-        InvitationSort::Uses => [InvitationCode::uses.asc(), InvitationCode::uses.desc()],
-        InvitationSort::ExpiresAt => [InvitationCode::expires_at.asc(), InvitationCode::expires_at.desc()],
-        InvitationSort::CreatedAt => [InvitationCode::created_at.asc(), InvitationCode::created_at.desc()],
-    };
+    for (sort, ascending) in table.sorts_or(InvitationSort::CreatedAt) {
+        let [up, down] = match sort {
+            InvitationSort::Code => [InvitationCode::code.asc(), InvitationCode::code.desc()],
+            InvitationSort::Role => [InvitationCode::role.asc(), InvitationCode::role.desc()],
+            InvitationSort::Uses => [InvitationCode::uses.asc(), InvitationCode::uses.desc()],
+            InvitationSort::ExpiresAt => [InvitationCode::expires_at.asc(), InvitationCode::expires_at.desc()],
+            InvitationSort::CreatedAt => [InvitationCode::created_at.asc(), InvitationCode::created_at.desc()],
+        };
 
-    query
-        .order_by(if filters.ascending { ascending } else { descending })
-        .order_by(InvitationCode::id.desc())
+        query = query.order_by(if ascending { up } else { down });
+    }
+
+    query.order_by(InvitationCode::id.desc())
 }
 
 async fn free_code() -> laravel::Result<String> {

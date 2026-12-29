@@ -4,22 +4,26 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use super::input::{StoreUser, UpdateUser};
-use super::listing::{UserFilters, UserOrder, listed, sorted};
+use super::listing::{UserFilters, listed, sorted};
 use super::{actions, avatar, status};
 use crate::core::access::{permission_groups, role_choices};
-use crate::core::tables::PageSize;
+use crate::core::tables::TableQuery;
+use crate::core::toast;
 use crate::models::{User, UserPolicy};
 
 pub async fn index(
     actor: Authenticated<User>,
+    Query(table): Query<TableQuery>,
     Query(filters): Query<UserFilters>,
-    Query(order): Query<UserOrder>,
-    Query(page): Query<PageSize>,
 ) -> laravel::Result<Page> {
     actor.authorize(UserPolicy::view_any, ()).await?;
 
-    let users = sorted(listed(&filters), &order)
-        .paginate(page.rows())
+    let filters = UserFilters {
+        search: table.q.clone(),
+        ..filters
+    };
+    let users = sorted(listed(&filters), &table)
+        .paginate(table.rows())
         .await?
         .with_query_string();
     let avatars = avatar::urls(users.items()).await?;
@@ -48,8 +52,6 @@ pub async fn index(
         "users/Index",
         props! {
             users,
-            filters,
-            order,
             roles => role_choices(),
         },
     ))
@@ -73,7 +75,7 @@ pub async fn create(actor: Authenticated<User>) -> laravel::Result<Page> {
 pub async fn store(actor: Authenticated<User>, Valid(input): Valid<StoreUser>) -> laravel::Result<Redirect> {
     actions::create(&actor, input).await?;
 
-    inertia::flash("toast", lang::get!("Usuario creado."))?;
+    toast::success(lang::get!("Usuario creado."))?;
 
     Ok(redirect!(index))
 }
@@ -103,7 +105,7 @@ pub async fn update(
 ) -> laravel::Result<Redirect> {
     actions::update(&actor, user, input).await?;
 
-    inertia::flash("toast", lang::get!("Usuario actualizado."))?;
+    toast::success(lang::get!("Usuario actualizado."))?;
 
     Ok(redirect!(index))
 }
@@ -113,7 +115,7 @@ pub async fn destroy(actor: Authenticated<User>, user: User) -> laravel::Result<
 
     actions::delete(user).await?;
 
-    inertia::flash("toast", lang::get!("Usuario eliminado."))?;
+    toast::success(lang::get!("Usuario eliminado."))?;
 
     Ok(redirect!(index))
 }

@@ -1,31 +1,36 @@
+<!-- El marco de las pantallas de acceso. Persistente; el título y la tarjeta los pone `AuthCard`. -->
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
-import Alert from '@/components/Alert.vue';
-import ThemeSwitch from '@/components/ThemeSwitch.vue';
-
-defineProps<{ title: string; description?: string }>();
+import { usePage } from '@inertiajs/vue3';
+import { KoreThemeSwitch, KoreToaster } from '@kore-ui/vue';
+import { useKoreFlash } from '@kore-ui/vue/inertia';
+import BrandLink from '@/components/BrandLink.vue';
 
 const page = usePage();
+const year = new Date().getFullYear();
+
+useKoreFlash();
 </script>
 
 <template>
-    <Head :title="title" />
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-kore-primary/5 via-transparent to-transparent" />
+        <div
+            class="absolute top-0 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-kore-primary/10 opacity-30 blur-3xl"
+        />
+    </div>
 
-    <header class="fixed inset-x-0 top-0 flex items-center justify-between gap-4 bg-canvas px-4 py-3">
-        <Link href="/" class="font-semibold">{{ page.props.name }}</Link>
-        <ThemeSwitch />
-    </header>
+    <div class="relative flex min-h-screen flex-col">
+        <header class="flex items-center justify-between px-6 py-5 sm:px-8">
+            <BrandLink href="/" :name="page.props.name" />
+            <KoreThemeSwitch size="sm" />
+        </header>
 
-    <main class="mx-auto grid min-h-screen max-w-sm content-center gap-6 px-4 py-20">
-        <div class="grid gap-1">
-            <h1 class="text-2xl font-semibold text-balance">{{ title }}</h1>
-            <p v-if="description" class="text-sm text-muted">{{ description }}</p>
-        </div>
+        <main class="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+            <div class="w-full max-w-sm space-y-6"><slot /></div>
+        </main>
 
-        <Alert v-if="page.props.status" type="info">{{ page.props.status }}</Alert>
+        <footer class="px-6 py-4 text-center text-xs text-kore-muted-fg">© {{ year }} {{ page.props.name }}</footer>
+    </div>
 
-        <slot />
-
-        <div v-if="$slots.footer" class="text-sm text-muted"><slot name="footer" /></div>
-    </main>
+    <KoreToaster />
 </template>

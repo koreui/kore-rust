@@ -16,7 +16,7 @@ test.describe('Mi perfil', () => {
         await page.getByRole('button', { name: 'Guardar', exact: true }).click();
 
         await expect(app.toast('Perfil actualizado.')).toBeVisible();
-        await expect(page.getByRole('complementary').getByRole('paragraph').filter({ hasText: name })).toBeVisible();
+        await expect(app.navigation.getByRole('listitem').filter({ hasText: name })).toBeVisible();
     });
 
     test('cambiar el correo obliga a verificarlo otra vez', async ({ page, harness }) => {

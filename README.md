@@ -1,6 +1,6 @@
 # Kore Rust
 
-Boilerplate de [Laravel Rust](https://laravel.com/rust/docs) con cuentas, permisos, API REST y módulos que se encienden por proyecto. Monolito modular con Inertia, Vue, TypeScript, Tailwind y PostgreSQL.
+Boilerplate de [Laravel Rust](https://laravel.com/rust/docs) con cuentas, permisos, API REST y módulos que se encienden por proyecto. Monolito modular con Inertia, Vue, TypeScript, Tailwind, [kore-ui](https://github.com/koreui/kore-ui-vue) y PostgreSQL.
 
 > Laravel Rust está en beta (0.7). Cada versión menor puede traer cambios incompatibles.
 

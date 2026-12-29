@@ -34,13 +34,12 @@ cargo run -- mx:sepomex:import --url=https://…/CPdescarga.txt --dry-run
 
 ## Campo de código postal
 
-```tsx
-{toggles.mx && (
-    <PostalCodeField
-        onResolved={({ municipality, state }) => …}
-        onSettlementSelected={(settlement) => …}
-    />
-)}
+```vue
+<PostalCodeField
+    v-if="page.props.toggles.mx"
+    @resolved="({ municipality, state }) => …"
+    @settlement-selected="(settlement) => …"
+/>
 ```
 
 Consulta al completar cinco dígitos y, si sólo hay una colonia, la deja elegida.

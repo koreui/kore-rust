@@ -206,7 +206,7 @@ async fn revoking_closes_the_code_but_keeps_it_listed(app: Application) -> larav
         .assert_redirect();
 
     assert!(!InvitationCode::find_or_fail(invitation.id).await?.is_usable());
-    app.get("/invitations?state=closed&sort=uses&ascending=true")
+    app.get("/invitations?state=closed&sort=uses")
         .acting_as(&manager)
         .await
         .assert_inertia()

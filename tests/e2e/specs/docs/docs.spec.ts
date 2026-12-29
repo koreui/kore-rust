@@ -6,7 +6,7 @@ test.describe('Documentación', () => {
         const docs = new DocsPage(page);
 
         await docs.goto();
-        await expect(page).toHaveTitle('Documentación de Kore Rust');
+        await expect(page).toHaveTitle(/^Documentación de Kore Rust · /);
         await docs.document.getByRole('link', { name: 'Decisiones' }).click();
 
         await expect(page).toHaveURL(/\/docs\/decisiones$/);
