@@ -5,7 +5,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM rust:1.99-slim-trixie AS binary
+FROM rust:1.100-slim-trixie AS binary
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake pkg-config
 WORKDIR /app
 COPY . .
