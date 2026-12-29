@@ -72,7 +72,7 @@ export const test = base.extend<Options & Fixtures>({
         { auto: true },
     ],
 
-    harness: async ({ page }, use) => use(new Harness(page.request)),
+    harness: async ({ page, request }, use) => use(new Harness(page.request, request)),
 
     asSuperadmin: async ({ browser, contextOptions, baseURL, errors }, use) =>
         withSession(browser, { ...contextOptions, baseURL }, errors, 'superadmin', use),

@@ -39,8 +39,15 @@ interface Notice {
  * por hecho se monta con esto.
  */
 export class Harness {
-    /** Con `page.request`, las sesiones que abre son las del navegador. */
-    constructor(private readonly api: APIRequestContext) {}
+    /**
+     * `browser` comparte la sesión del navegador, y sólo abre o cierra la suya. Lo demás va por `api`, con
+     * otra: una petición a la vez que la página guardaría la sesión encima de lo que la página acaba de
+     * escribir en ella.
+     */
+    constructor(
+        private readonly browser: APIRequestContext,
+        private readonly api: APIRequestContext = browser,
+    ) {}
 
     async ping() {
         const response = await this.api.get('/__e2e__/ping');
@@ -49,11 +56,11 @@ export class Harness {
     }
 
     async loginAs(email: string) {
-        return this.read<Account>(await this.api.post('/__e2e__/login-as', { data: { email } }));
+        return this.read<Account>(await this.browser.post('/__e2e__/login-as', { data: { email } }));
     }
 
     async logout() {
-        await this.read(await this.api.post('/__e2e__/logout'));
+        await this.read(await this.browser.post('/__e2e__/logout'));
     }
 
     async createUser(account: NewAccount = {}) {
