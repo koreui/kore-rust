@@ -23,7 +23,7 @@
         "@fontsource-variable/jetbrains-mono": "^6.0.1",
         "@inertiajs/vite": "^3.12.0",
         "@inertiajs/vue3": "^3.12.0",
-        "@kore-ui/vue": "https://github.com/koreui/kore-ui-vue/releases/download/v0.1.0/kore-ui-vue-0.1.0.tgz",
+        "@kore-ui/vue": "https://github.com/koreui/kore-ui-vue/releases/download/v0.1.1/kore-ui-vue-0.1.1.tgz",
         "@laravel/passkeys": "^0.4.2",
         "@lucide/vue": "^1.96.0",
         "@tailwindcss/vite": "^4.3.5",
