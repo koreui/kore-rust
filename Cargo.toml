@@ -22,7 +22,7 @@ kore-tenancy-rust = { git = "https://github.com/koreui/kore-rust-libs", branch =
 kore-webhooks-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
 laravel-rust = { version = "0.7", features = ["database-postgres", "opentelemetry", "redis", "s3", "sqs"] }
 hmac = "0.13"
-mimalloc = "0.1"
+mimalloc = "3.7"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
