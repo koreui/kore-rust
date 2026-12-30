@@ -33,15 +33,17 @@ test.describe('Marco de la aplicación', () => {
     test('el buscador sólo ofrece las pantallas a las que se puede ir', async ({ page }) => {
         await page.goto('/dashboard');
 
-        // El atajo no existe hasta que Vue monta la página, y eso puede ser después de cargarla.
+        // El atajo no existe hasta que Vue monta la página, y la navegación inicial de Inertia, que llega
+        // después, cierra lo que ya esté abierto. Repetirlo con el buscador a la vista lo cerraría...
         const search = page.getByRole('dialog', { name: 'Búsqueda rápida' });
         await expect(async () => {
-            await page.keyboard.press('ControlOrMeta+k');
-            await expect(search).toBeVisible({ timeout: 500 });
-        }).toPass();
+            if (!(await search.isVisible())) {
+                await page.keyboard.press('ControlOrMeta+k');
+            }
 
-        await search.getByRole('combobox').fill('ajustes');
-        await expect(search.getByText('Sin resultados para «ajustes»').first()).toBeVisible();
+            await search.getByRole('combobox').fill('ajustes', { timeout: 1_000 });
+            await expect(search.getByText('Sin resultados para «ajustes»').first()).toBeVisible({ timeout: 1_000 });
+        }).toPass({ timeout: 15_000 });
 
         await search.getByRole('combobox').fill('usu');
         await page.keyboard.press('Enter');
